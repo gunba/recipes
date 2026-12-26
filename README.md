@@ -1,34 +1,48 @@
 # Recipes
 
-Simple dinners, each with a shopping list and a cooking mode that goes one step at a time and runs the timers.
+Dinner without a recipe to read. Each screen is one photo of what your pan, pot or plate should look like right now, and you make yours match.
 
 **https://gunba.github.io/recipes/**
 
+## The design
+
+- **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens.
+- **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
+- **The whole screen is the button.** Tap when yours looks like the photo.
+- **The stove runs by itself.** One tap starts it as the steak goes in. The photo flips when the steak should, with a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **Lengths are drawn at real size**, so that you can hold a steak or a chunk of potato against the screen.
+- **Words stay short.** The full text is on its own page for reading beforehand.
+
 ## How it works
 
-- `recipes.js` holds the recipes and the photo credits. `index.html` draws them. There is no build step, so you can open `index.html` straight from disk.
+- `recipes.js` holds the recipes, `index.html` draws them, and `img/` holds the photos (`NAME.webp`, with `NAME-s.webp` for small ones). There is no build step.
 - Pushing to `main` publishes the site through GitHub Pages, usually within a couple of minutes.
-- Ticks on the shopping list, timer choices and running timers are kept in the browser. Ticks on fresh food clear themselves after two days. Ticks on food that lasts stay until you clear them.
-- The screen stays on in cooking mode. Timers only ring while the page is open.
-- Time at the stove is one hands-free run. A single tap starts it, each instruction fills the screen and is spoken aloud, and the next step opens by itself at the end.
+- The browser remembers the shopping list and the dinner being cooked. Ticks on fresh food clear themselves after two days.
+- The screen stays on while cooking. Timers only ring while the page is open.
 
 ## Adding a recipe
 
-Add an entry to `RECIPES` in `recipes.js`.
+Add an entry to `RECIPES` in `recipes.js`. The page shows the first one, so showing a second one needs a way to choose.
 
 | Field | What it holds |
 | --- | --- |
-| `id` | The address of the recipe, such as `steak-asparagus-mash` |
-| `title`, `blurb`, `photo`, `facts` | The card. `photo` is a key in `PHOTOS`, and `facts` is four pairs of value and label |
-| `flavour` | What makes it taste good, as pairs of what to do and why |
-| `items` | Ingredients. `group` is `fresh`, `keeps` or `cupboard`; `buy` is for the shop and `use` is for the recipe. Reuse the same `id` for the same food, so that a tick carries over to the next recipe |
-| `video` | Optional. `url`, `name` and `note` for a video to watch before cooking. It also shows on any step with `video: true` |
-| `tools`, `portions`, `leftovers` | What you need, a smaller plate, and what to do with the rest |
-| `steps` | Each has `title`, `do` and `tips`, and can have `photo`, `art` (a drawing in `img/`) and `timer` |
+| `title`, `photo`, `minutes` | The front page. `photo` is the finished plate |
+| `clock` | The parts of the hour, as minute, photo and what happens |
+| `items` | `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying. Reuse the same `id` for the same food |
+| `shopSize`, `size` | A length in centimetres and its name, drawn at real size |
+| `picks` | Choices that change the time at the stove |
+| `frames` | The photos to match, in order |
+| `flavour`, `amounts`, `portions`, `notes`, `video` | The page in words |
 
-A `timer` has a `label`, a `prompt` and `cues`, a function that returns the instructions. Each one has `at` (seconds from the start), `do`, and `next`, which is how it is announced beforehand. `hint` adds a smaller line, and `ring: true` keeps ringing until the page is touched. `ask` adds questions, and `cues` receives the index of each answer.
+A frame has a `photo`, `do` (a few big words), `more` (a sentence or two), `labels` (text placed on the photo, as percentages across and down) and `words` (the full instruction for the page in words). It can also have:
 
-Set `handsFree: true` for anything with a pan on the heat. The person cooking has greasy hands and is watching the food, so those steps must not need reading or tapping.
+- `wrong`: what it might look like instead, and the fix.
+- `onArrive`, `onLeave`: a timer that starts in the corner. `rings: true` makes it ring.
+- `waits`: the id of a timer to wait for. The frame is skipped when that timer has finished.
+- `uses`: the id of a timer that this frame takes out of the corner.
+- `run`: a function that takes the choices and returns the cues for the time at the stove.
+
+Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges.
 
 ## Where the steak method comes from
 
@@ -42,4 +56,4 @@ Set `handsFree: true` for anything with a pan on the heat. The person cooking ha
 - Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers)
 - Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd)
 
-The photos come from Wikimedia Commons under Creative Commons licences. `PHOTOS` in `recipes.js` and the foot of each recipe credit the photographers.
+The photos are computer-made. The headings are set in [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font License in `fonts/OFL.txt`.
