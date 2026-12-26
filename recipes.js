@@ -28,24 +28,31 @@ const PHOTOS = {
   },
 };
 
-// Cues for a steak that gets the given number of minutes in the pan. It is flipped every minute,
-// and the butter goes in for the last two minutes (the last one if the steak is thin).
-function steakCues(minutes) {
-  const butter = minutes - (minutes > 4 ? 2 : 1);
-  const cues = [{ at: 0, do: "Steak in. Leave it alone.", next: "" }];
-  for (let m = 1; m < minutes; m++) {
-    let text = "Flip it", next = "flip it";
-    if (m === butter) {
-      text = (m > 4 ? "Flip it." : "Flip it. Heat down to medium.") + " Butter and garlic in, and spoon it over.";
-      next = "flip it and add the butter";
-    } else if (m > butter) {
-      text = "Flip it. Keep spooning the butter over.";
-    } else if (m === 4) {
-      text = "Flip it. Turn the heat down to medium.";
-    }
-    cues.push({ at: m * 60, do: text, next });
+// What to do at the stove, from the steak going in until it is time to plate up. The steak is flipped
+// every minute, and the butter goes in for its last two minutes (the last one if the steak is thin).
+function panCues(steakMinutes, stripOfFat, stalkMinutes) {
+  const cues = [];
+  let at = 0;
+  const add = (seconds, text, next, hint) => {
+    cues.push({ at, do: text, next, hint });
+    at += seconds;
+  };
+  const butter = steakMinutes - (steakMinutes > 4 ? 2 : 1);
+
+  if (stripOfFat) add(60, "Hold the steak on its strip of fat with the tongs.", "hold it on the fat");
+  add(60, "Lay the steak down flat. Leave it alone.", "lay it down flat");
+  for (let m = 1; m < steakMinutes; m++) {
+    if (m === butter) add(60, "Flip it. Heat to medium. Butter and garlic in. Keep spooning it over.", "flip it and add the butter");
+    else if (m > butter) add(60, "Flip it. Keep spooning the butter over.", "flip it");
+    else if (m === 4) add(60, "Flip it. Turn the heat down to medium.", "flip it");
+    else add(60, "Flip it.", "flip it");
   }
-  cues.push({ at: minutes * 60, do: "Take the steak out", next: "take it out" });
+  add(20, "Take the steak out and put it on the spare plate.", "take the steak out", "Too red inside? Put it back in and press +1 minute.");
+  add(60, "Asparagus in, with a pinch of salt. Turn the heat up a bit.", "asparagus in");
+  for (let m = 1; m < stalkMinutes; m++) {
+    add(60, m === 1 ? "Roll the asparagus around. Run your dinner plate under hot water and dry it." : "Roll the asparagus around.", "roll the asparagus around");
+  }
+  add(0, "Check the asparagus with a knife. If it goes in easily, turn the stove off and plate up.", "check the asparagus");
   return cues;
 }
 
@@ -94,6 +101,12 @@ const RECIPES = [
     },
     leftovers: "Put them in the fridge within 2 hours and eat them within 3 days. Slice the steak thinly and eat it cold in a wrap or a salad, because reheating it makes it tough. Microwave the mash with a splash of milk.",
 
+    video: {
+      url: "https://www.youtube.com/watch?v=AmC9SmCBUj4",
+      name: "Watch it done first (2½ minutes)",
+      note: "Gordon Ramsay cooks a steak the same way. He turns it every minute, then bastes it with butter and garlic. You can leave out the thyme, and you don't need to take the steak out of the fridge early.",
+    },
+
     steps: [
       {
         title: "Salt the steak",
@@ -114,7 +127,7 @@ const RECIPES = [
         ],
         timer: {
           label: "Potatoes", prompt: "Press Start when the water boils.",
-          cues: () => [{ at: 0, do: "Potatoes are cooking" }, { at: 15 * 60, do: "Check the potatoes with a knife", next: "check them with a knife" }],
+          cues: () => [{ at: 0, do: "Potatoes are cooking." }, { at: 15 * 60, do: "Check the potatoes with a knife.", next: "check them with a knife", ring: true }],
         },
         tips: ["Go to the next step while they cook. The timer stays at the top of the screen."],
       },
@@ -125,8 +138,8 @@ const RECIPES = [
           "Squash <b>2 garlic cloves</b> with the flat side of the knife and peel off the skin.",
           "Cut <b>two 1 cm slices of butter</b>. One is for the mash and one is for the steak.",
           "Cut the lemon in half.",
-          "Turn on the rangehood and open a window.",
         ],
+        video: true,
         tips: ["The steak only takes about 6 minutes, so there is no time to chop anything once it is in the pan."],
       },
       {
@@ -144,49 +157,40 @@ const RECIPES = [
       {
         title: "Heat the pan",
         do: [
-          "Take the steak out and <b>pat it dry again</b>. Don't add more salt.",
-          "Rub a teaspoon of oil over it.",
+          "Put the butter, garlic, asparagus, salt, a spoon and a spare plate <b>next to the stove</b>.",
+          "Turn on the rangehood and open a window.",
+          "Take the steak out and <b>pat it dry again</b>. Rub a teaspoon of oil over it. Don't add more salt.",
           "Put the empty pan on <b>medium-high</b> for 2 to 3 minutes. It is ready when a drop of water sizzles away at once.",
         ],
         tips: ["<b>Non-stick pan?</b> Don't heat it empty. Put the oil in the pan instead of on the steak, and heat it for 1 minute.",
-          "If it smokes a lot, take the pan off the heat for 30 seconds."],
+          "If it smokes a lot while you cook, take the pan off the heat for 30 seconds."],
       },
       {
-        title: "Cook the steak",
+        title: "Steak and asparagus",
         photo: ["crust", "Aim for this colour"],
         do: [
-          "Is there a strip of fat down one side? Hold it on that edge with the tongs for a minute.",
-          "Lay it flat. Cook it for <b>6 minutes</b> and <b>flip it every minute</b>.",
-          "For the last 2 minutes, turn the heat to medium and add the <b>butter and garlic</b>. Tilt the pan and keep spooning the butter over.",
+          "If the steak has a strip of fat down one side, hold it on that edge with the tongs for a minute.",
+          "Lay it flat and cook it for <b>6 minutes</b>. <b>Flip it every minute.</b>",
+          "For the last 2 of those minutes, turn the heat to medium and add the <b>butter and garlic</b>. Tilt the pan and keep spooning the butter over.",
+          "Take the steak out and <b>rest it</b> on the spare plate while the asparagus cooks.",
+          "Put the asparagus in the <b>same pan</b> with a pinch of salt, and turn the heat up a bit. Cook it for 4 minutes, or 6 if the stalks are thick, and roll it around every minute.",
         ],
         timer: {
-          label: "Steak", prompt: "Press Start when the steak goes in flat.",
+          label: "At the stove", handsFree: true,
+          prompt: "Press Start as the steak goes in, then leave the phone alone. It tells you what to do, out loud, until it is time to plate up.",
           ask: [
-            { q: "How thick is it?", options: ["2 cm", "2.5 cm", "3 cm"], usual: 1 },
+            { q: "How thick is the steak?", options: ["2 cm", "2.5 cm", "3 cm"], usual: 1 },
             { q: "How do you like it?", options: ["Medium-rare", "Medium", "Well done"], usual: 0 },
+            { q: "Strip of fat down one side?", options: ["Yes", "No"], usual: 0 },
+            { q: "How thick is the asparagus?", options: ["Like a pencil", "Like a finger"], usual: 0 },
           ],
-          cues: (thick, done) => steakCues([4, 6, 8][thick] + [0, 2, 4][done]),
+          cues: (thick, done, fat, stalks) => panCues([4, 6, 8][thick] + [0, 2, 4][done], fat === 0, [4, 6][stalks]),
         },
-        tips: ["The 6 minutes is for a 2.5 cm steak cooked medium-rare. The timer works out the times for yours and tells you when to flip.",
-          "Not sure that it is done? Cut a small nick in the thickest part and look. If it is too red, give it another minute.",
+        tips: ["Not sure that the steak is done? Cut a small nick in the thickest part and look. If it is too red, give it another minute.",
           "If it sticks, wait 20 seconds and try again. It lets go once it has browned.",
-          "Got a thermometer? Take it out at 52°C for medium-rare or 57°C for medium.",
+          "If the butter goes black, wipe it out and use a fresh piece. Brown is good.",
+          "The 6 minutes is for a 2.5 cm steak cooked medium-rare. If you have a thermometer, take it out at 52°C for medium-rare or 57°C for medium.",
           "A whole steak can be pink inside as long as the outside is well browned. Mince and tenderised steak can't."],
-      },
-      {
-        title: "Cook the asparagus",
-        do: [
-          "Leave the steak on a spare plate to rest for <b>5 minutes</b>.",
-          "Put the asparagus in the <b>same pan, with the butter</b>, on medium-high heat. Add a pinch of salt.",
-          "Roll it around every minute for <b>4 minutes</b>, or 6 if the stalks are thick. It is ready when it is bright green with brown spots and a knife goes in easily.",
-          "While it cooks, run your dinner plate under hot water and dry it.",
-        ],
-        timer: {
-          label: "Asparagus", prompt: "Press Start when the asparagus goes in.",
-          ask: [{ q: "How thick are the stalks?", options: ["Like a pencil", "Like a finger"], usual: 0 }],
-          cues: thick => [{ at: 0, do: "Roll it around every minute" }, { at: [4, 6][thick] * 60, do: "Check the asparagus with a knife", next: "check it with a knife" }],
-        },
-        tips: ["If the butter has gone black, wipe it out and use a fresh piece. Brown is good."],
       },
       {
         title: "Plate it up",

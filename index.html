@@ -92,6 +92,7 @@
   .cook figure img { max-height: 34vh; object-fit: cover; }
   .cook .art { width: min(100%, 400px); margin: 0 auto 14px; }
   .timer { padding: 14px 16px 16px; border-radius: 18px; background: var(--panel); border: 2px solid var(--butter); }
+  .watch { display: block; margin-bottom: 8px; }
   .timer .buttons { display: flex; gap: 10px; margin-top: 14px; }
   .timer .buttons button { flex: 1; }
   fieldset { border: 0; margin-top: 10px; }
@@ -102,6 +103,26 @@
   .now { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
   .clock { font-size: 4.2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--butter); }
   .timer.done { border-color: var(--green); }
+  .timeline { list-style: none; margin-top: 18px; }
+  .timeline li { display: grid; grid-template-columns: 5.6em 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .timeline span { color: var(--butter); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Hands-free screen: read from across the bench, so there is one instruction and nothing to scroll. */
+  .run { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow-y: auto;
+    background: var(--bg); padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+  .run .now { font-size: clamp(2rem, 11.5vw, 4rem); line-height: 1.12; }
+  .run .clock { font-size: min(34vw, 42vh); line-height: 1; }
+  .run .next { font-size: 1.35rem; }
+  .run .hint { margin-top: 14px; font-size: 1.2rem; color: var(--muted); }
+  .run .buttons { display: flex; gap: 10px; margin-top: 16px; }
+  .run .buttons button { flex: 1; min-height: 64px; }
+  .run.new, .run.new * { animation: cue 3s; }
+  @keyframes cue { 0%, 70% { background-color: var(--butter); color: var(--ink); } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .run { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 28px; }
+    .run .now { font-size: min(5.6vw, 12.5vh); }
+    .run .clock { font-size: min(20vw, 42vh); }
+  }
 
   footer { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
   footer > div { display: flex; gap: 10px; }
@@ -114,7 +135,10 @@
 <header><div id="top"></div></header>
 <main id="app"></main>
 <footer><div id="bar"></div></footer>
-<script src="recipes.js"></script>
+<script>
+// The changing address stops a cached copy of the recipes from being used with a newer page.
+document.write('<script src="recipes.js?' + Date.now() + '"><\/script>');
+</script>
 <script>
 "use strict";
 const $ = selector => document.querySelector(selector);
@@ -157,16 +181,22 @@ function beep(times) {
     tone.stop(at + .24);
   }
 }
-function ring(cue, last) {
+function say(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  // Longer instructions are said twice, because a rangehood is loud.
+  for (let i = text.split(" ").length > 3 ? 2 : 1; i > 0; i--) {
+    const words = new SpeechSynthesisUtterance(text);
+    words.lang = "en-AU";
+    speechSynthesis.speak(words);
+  }
+}
+function announce(cue) {
   const buzz = () => { beep(3); navigator.vibrate?.([250, 120, 250, 120, 250]); };
   clearInterval(alarm);
   buzz();
-  if ("speechSynthesis" in window) {
-    const words = new SpeechSynthesisUtterance(cue.do);
-    words.lang = "en-AU";
-    setTimeout(() => speechSynthesis.speak(words), 900);
-  }
-  if (last) {
+  setTimeout(say, 900, cue.do);
+  if (cue.ring) {
     let left = 12;
     alarm = setInterval(() => left-- ? buzz() : clearInterval(alarm), 4000);
   }
@@ -179,12 +209,19 @@ addEventListener("pointerdown", () => {
 }, true);
 
 function tick() {
-  let moved = false;
-  for (const t of Object.values(timers)) {
+  let moved = false, finished = false;
+  for (const [key, t] of Object.entries(timers)) {
     const i = cueIndex(t);
-    if (i > t.heard) { t.heard = i; moved = true; ring(t.cues[i], i === t.cues.length - 1); }
+    if (i <= t.heard) continue;
+    t.heard = i;
+    moved = true;
+    announce(t.cues[i]);
+    if (key === view.key && view.step.timer.handsFree && isDone(t)) finished = true;
   }
-  if (moved) { save("timers", timers); drawTimers(); }
+  if (moved) save("timers", timers);
+  // Hands are greasy at this point, so the next step opens by itself with the last instruction above it.
+  if (finished) return goTo(view.recipe.id + "/cook/" + (view.number + 1));
+  if (moved) drawTimers();
   for (const el of document.querySelectorAll("[data-clock]")) {
     const t = timers[el.dataset.clock];
     const end = el.dataset.whole ? t.cues.at(-1) : t.cues[cueIndex(t) + 1];
@@ -207,15 +244,31 @@ function timerBox(key, spec) {
     return `<div class="timer"><p>${spec.prompt}</p>
       ${(spec.ask ?? []).map((ask, a) => `<fieldset><legend>${ask.q}</legend><div class="options">${ask.options.map((option, o) =>
         `<button data-act="answer" data-ask="${a}" data-option="${o}" aria-pressed="${picked[a] === o}">${option}</button>`).join("")}</div></fieldset>`).join("")}
-      <div class="buttons"><button class="main" data-act="start">Start ${minutes} minutes</button></div></div>`;
+      <div class="buttons">${spec.handsFree ? '<button data-act="sound">Test the sound</button>' : ""}
+        <button class="main" data-act="start">Start${spec.handsFree ? "" : ` ${minutes} minutes`}</button></div></div>
+      ${spec.handsFree ? timeline(spec.cues(...picked)) : ""}`;
   }
   const i = cueIndex(t), next = t.cues[i + 1];
+  if (next && spec.handsFree) return `<div class="run ${elapsed(t) - t.cues[i].at < 3 && !t.pausedAt ? "new" : ""}">
+    <div><p class="now" aria-live="assertive">${t.cues[i].do}</p>${t.cues[i].hint ? `<p class="hint">${t.cues[i].hint}</p>` : ""}</div>
+    <div><p class="clock" data-clock="${key}"></p><p class="next">Next: <b>${next.next}</b></p>
+      <div class="buttons"><button data-act="pause">${t.pausedAt ? "Carry on" : "Pause"}</button>${t.pausedAt
+        ? `<button data-act="reset" data-key="${key}">Start again</button>` : '<button data-act="more">+1 minute</button>'}</div></div></div>`;
   if (!next) return `<div class="timer started done"><p class="now" aria-live="assertive">${t.cues[i].do}</p>
     <div class="buttons"><button data-act="more">1 more minute</button><button data-act="reset" data-key="${key}">Clear the timer</button></div></div>`;
   return `<div class="timer started"><p class="now" aria-live="assertive">${t.cues[i].do}</p>
     <p class="clock" data-clock="${key}"></p>
-    <p>Next: <b>${next.next}</b>${t.cues.length - i > 2 ? `. <span class="muted">It comes out in <span data-clock="${key}" data-whole="1"></span>.</span>` : ""}</p>
+    <p>Next: <b>${next.next}</b></p>
     <div class="buttons"><button data-act="pause">${t.pausedAt ? "Carry on" : "Pause"}</button><button data-act="reset" data-key="${key}">Clear</button></div></div>`;
+}
+// The run in order, with repeats of the same instruction on one line.
+function timeline(cues) {
+  const rows = [];
+  for (const cue of cues) {
+    if (rows.at(-1)?.text === cue.do) rows.at(-1).to = cue.at;
+    else rows.push({ from: cue.at, to: cue.at, text: cue.do });
+  }
+  return `<ol class="timeline">${rows.map(({ from, to, text }) => `<li><span>${clock(from)}${to > from ? " to " + clock(to) : ""}</span>${text}${to > from ? " Every minute." : ""}</li>`).join("")}</ol>`;
 }
 const pickedFor = (key, spec) => (spec.ask ?? []).map((ask, a) => answers[key]?.[a] ?? ask.usual);
 
@@ -244,6 +297,7 @@ const list = (tag, cls, rows) => rows?.length ? `<${tag} class="${cls}">${rows.m
 const photo = (name, cls = "") => `<img class="${cls}" src="img/${PHOTOS[name].file}" alt="${PHOTOS[name].alt}">`;
 const figure = ([name, caption]) => `<figure>${photo(name)}<figcaption>${caption}</figcaption></figure>`;
 const facts = r => `<div class="facts">${r.facts.map(([value, label]) => `<div><b>${value}</b>${label}</div>`).join("")}</div>`;
+const video = r => `<a class="button watch" href="${r.video.url}" target="_blank" rel="noopener">▶ ${r.video.name}</a><p class="muted">${r.video.note}</p>`;
 const tabs = here => [["", "Recipes"], ["shop", "Shopping list"]].map(([to, name]) =>
   `<a class="button" href="#${to}" ${to === here ? 'aria-current="page"' : ""}>${name}</a>`).join("");
 
@@ -300,7 +354,7 @@ function recipePage(r) {
         <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead>
         <tbody>${portions.rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
         <small>${portions.note}</small></section>
-      <section class="method"><h2>How to cook it</h2>${r.steps.map((step, i) => `<h3>${i + 1}. ${step.title}</h3>${list("ol", "do", step.do)}${list("ul", "tips", step.tips)}`).join("")}</section>
+      <section class="method"><h2>How to cook it</h2>${r.video ? video(r) : ""}${r.steps.map((step, i) => `<h3>${i + 1}. ${step.title}</h3>${list("ol", "do", step.do)}${list("ul", "tips", step.tips)}`).join("")}</section>
       <section><h2>Leftovers</h2><p>${r.leftovers}</p></section>
       <section class="credits"><p>Photos, cropped: ${[...used].map(name => PHOTOS[name]).map(p =>
         `<a href="${p.source}">${p.by}</a> (<a href="${p.licenceUrl}">${p.licence}</a>)`).join(", ")}.</p></section>`,
@@ -317,7 +371,8 @@ function cookPage(r, number) {
       <div class="track"><i style="width:${number / r.steps.length * 100}%"></i></div>`,
     main: `<div class="cook"><h1>${step.title}</h1>
       ${step.art ? `<img class="art" src="img/${step.art[0]}" alt="${step.art[1]}">` : ""}
-      ${list("ol", "do", step.do)}
+      ${step.timer?.handsFree ? "" : list("ol", "do", step.do)}
+      ${step.video ? `<section>${video(r)}</section>` : ""}
       ${step.timer ? `<div id="timer"></div>` : ""}
       ${list("ul", "tips", step.tips)}
       ${step.photo ? `<section>${figure(step.photo)}</section>` : ""}</div>`,
@@ -361,11 +416,15 @@ const actions = {
   start: () => {
     const { label, cues } = view.step.timer;
     startTimer(view.key, label, cues(...pickedFor(view.key, view.step.timer)));
+    if (view.step.timer.handsFree) say(timers[view.key].cues[0].do);
     scrollTo(0, 0); // a started timer moves to the top of the step
   },
+  sound: () => { beep(3); setTimeout(say, 900, "This is how loud it will be."); },
+  // Gives the current instruction again in a minute, and moves everything after it back to match.
   more: () => {
-    const { label, cues } = timers[view.key], last = cues.at(-1);
-    startTimer(view.key, label, [{ at: 0, do: "One more minute" }, { ...last, at: 60 }]);
+    const t = timers[view.key], i = cueIndex(t), cue = t.cues[i], again = elapsed(t) + 60;
+    t.cues.splice(i, 1, { at: cue.at, do: "One more minute." }, { ...cue, at: again });
+    for (const later of t.cues.slice(i + 2)) later.at += again - cue.at;
   },
   pause: () => {
     const t = timers[view.key];
