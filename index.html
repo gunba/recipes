@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Simple dinners, with a shopping list and step by step cooking.">
+<title>Recipes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='82' font-size='82'>🥩</text></svg>">
+<style>
+  :root {
+    --bg: #16120f; --panel: #221c18; --raised: #30271f; --line: #46392f;
+    --text: #fbf5ec; --muted: #c9bcad; --butter: #f5cb5c; --green: #a5d46a; --ink: #1b1409;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column;
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  small, .muted { color: var(--muted); font-size: .92rem; }
+  img { display: block; width: 100%; }
+  button, .button { font: inherit; font-weight: 700; color: var(--text); background: var(--raised); border: 1px solid var(--line);
+    border-radius: 14px; padding: 13px 18px; min-height: 52px; cursor: pointer; text-decoration: none; text-align: center; }
+  .main { background: var(--butter); border-color: var(--butter); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line);
+    padding: max(10px, env(safe-area-inset-top)) 16px 10px; }
+  header > div, main, footer > div { width: 100%; max-width: 680px; margin: 0 auto; }
+  header .row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+  header a { text-decoration: none; font-weight: 700; padding: 6px 0; }
+  header .count { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .track { height: 4px; border-radius: 4px; background: var(--raised); margin-top: 8px; }
+  .track i { display: block; height: 100%; border-radius: 4px; background: var(--butter); }
+  .chip { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-top: 10px; text-align: left; font-variant-numeric: tabular-nums; }
+  .chip.done { background: var(--green); border-color: var(--green); color: var(--ink); }
+
+  main { flex: 1; padding: 16px 16px 28px; }
+  section { margin-top: 30px; }
+  .card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-decoration: none; }
+  .card .in { padding: 16px; }
+  .card p { color: var(--muted); margin-top: 6px; }
+  .cover { aspect-ratio: 16 / 9; object-fit: cover; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; text-align: center; }
+  .facts div { background: var(--raised); border-radius: 12px; padding: 9px 4px; font-size: .8rem; color: var(--muted); }
+  .facts b { display: block; font-size: 1.02rem; color: var(--text); white-space: nowrap; }
+
+  .flavour { list-style: none; counter-reset: n; display: grid; gap: 14px; }
+  .flavour li { counter-increment: n; position: relative; padding-left: 44px; }
+  .flavour li::before { content: counter(n); position: absolute; left: 0; top: 1px; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--butter); color: var(--ink); font-weight: 800; }
+  .flavour b { display: block; }
+  .flavour span { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; }
+  th, td { text-align: left; padding: 9px 6px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  tbody th { font-weight: 700; }
+  .method h3 { margin: 24px 0 8px; font-size: 1.1rem; color: var(--butter); }
+  .do { padding-left: 1.4em; display: grid; gap: 8px; }
+  .do li::marker { color: var(--butter); font-weight: 700; }
+  .tips { list-style: none; margin-top: 14px; display: grid; gap: 8px; }
+  .tips li { border-left: 3px solid var(--green); background: var(--panel); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: .97rem; }
+  .credits { color: var(--muted); font-size: .85rem; }
+  .credits a { text-underline-offset: 3px; }
+
+  .item { display: flex; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .item input { flex: none; width: 28px; height: 28px; accent-color: var(--green); }
+  .item b { display: block; line-height: 1.6; }
+  .item small { display: block; margin-top: 3px; }
+  .item.got b, .item.got span { color: var(--muted); text-decoration: line-through; }
+  .item.got small, .item.got + .pics { display: none; }
+  .item:not(.got):has(+ .pics) { border: 0; padding-bottom: 0; }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  figure { position: relative; }
+  figure img { border-radius: 14px; }
+  figcaption { position: absolute; left: 8px; bottom: 8px; background: rgb(0 0 0 / .78); border-radius: 8px; padding: 2px 9px; font-size: .88rem; }
+
+  .cook { display: flex; flex-direction: column; }
+  .cook h1 { margin-bottom: 12px; }
+  .cook .do { gap: 12px; }
+  #timer { margin-top: 14px; }
+  .cook:has(.started) h1 { order: -2; }
+  .cook:has(.started) #timer { order: -1; margin: 0 0 18px; }
+  .cook .do { font-size: 1.2rem; }
+  .cook figure { margin-bottom: 18px; }
+  .cook figure img { max-height: 34vh; object-fit: cover; }
+  .cook .art { width: min(100%, 400px); margin: 0 auto 14px; }
+  .timer { padding: 14px 16px 16px; border-radius: 18px; background: var(--panel); border: 2px solid var(--butter); }
+  .timer .buttons { display: flex; gap: 10px; margin-top: 14px; }
+  .timer .buttons button { flex: 1; }
+  fieldset { border: 0; margin-top: 10px; }
+  legend { font-weight: 700; margin-bottom: 5px; }
+  .options { display: flex; gap: 8px; }
+  .options button { flex: 1 1 auto; padding: 8px 6px; min-height: 48px; font-size: .97rem; font-weight: 600; line-height: 1.2; }
+  .options button[aria-pressed=true] { border-color: var(--butter); box-shadow: inset 0 0 0 1px var(--butter); background: #453716; }
+  .now { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+  .clock { font-size: 4.2rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--butter); }
+  .timer.done { border-color: var(--green); }
+
+  footer { position: sticky; bottom: 0; z-index: 2; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
+  footer > div { display: flex; gap: 10px; }
+  footer .button, footer button { flex: 1; }
+  footer .back { flex: 0 0 auto; }
+  footer [aria-current] { border-color: var(--butter); color: var(--butter); }
+</style>
+</head>
+<body>
+<header><div id="top"></div></header>
+<main id="app"></main>
+<footer><div id="bar"></div></footer>
+<script src="recipes.js"></script>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+
+// Every site under gunba.github.io shares one localStorage, so the keys carry a prefix.
+const load = (key, otherwise) => {
+  try { return JSON.parse(localStorage.getItem("recipes." + key)) ?? otherwise; } catch { return otherwise; }
+};
+const save = (key, value) => {
+  try { localStorage.setItem("recipes." + key, JSON.stringify(value)); } catch {}
+};
+
+const FRESH_TICK_LASTS = 48 * 3600e3;
+const FINISHED_TIMER_LASTS = 1800;
+const have = load("have", {});       // item id -> when it was ticked
+const answers = load("answers", {}); // timer key -> index of the option picked for each question
+const timers = load("timers", {});   // timer key -> {label, cues, startedAt, pausedAt, heard}
+let view = {};
+
+/* ---------- Timers ---------- */
+
+const elapsed = t => ((t.pausedAt ?? Date.now()) - t.startedAt) / 1000;
+const cueIndex = t => t.cues.findLastIndex(cue => cue.at <= elapsed(t));
+const isDone = t => cueIndex(t) === t.cues.length - 1;
+const clock = seconds => {
+  const s = Math.max(0, Math.ceil(seconds));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+};
+
+let audio, alarm;
+function beep(times) {
+  if (!audio) return;
+  for (let i = 0; i < times; i++) {
+    const at = audio.currentTime + i * .28, tone = audio.createOscillator(), volume = audio.createGain();
+    tone.frequency.value = 880;
+    volume.gain.setValueAtTime(.5, at);
+    volume.gain.exponentialRampToValueAtTime(.001, at + .22);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + .24);
+  }
+}
+function ring(cue, last) {
+  const buzz = () => { beep(3); navigator.vibrate?.([250, 120, 250, 120, 250]); };
+  clearInterval(alarm);
+  buzz();
+  if ("speechSynthesis" in window) {
+    const words = new SpeechSynthesisUtterance(cue.do);
+    words.lang = "en-AU";
+    setTimeout(() => speechSynthesis.speak(words), 900);
+  }
+  if (last) {
+    let left = 12;
+    alarm = setInterval(() => left-- ? buzz() : clearInterval(alarm), 4000);
+  }
+}
+// Browsers only allow sound after a touch. Touching the page also silences a ringing alarm.
+addEventListener("pointerdown", () => {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  clearInterval(alarm);
+}, true);
+
+function tick() {
+  let moved = false;
+  for (const t of Object.values(timers)) {
+    const i = cueIndex(t);
+    if (i > t.heard) { t.heard = i; moved = true; ring(t.cues[i], i === t.cues.length - 1); }
+  }
+  if (moved) { save("timers", timers); drawTimers(); }
+  for (const el of document.querySelectorAll("[data-clock]")) {
+    const t = timers[el.dataset.clock];
+    const end = el.dataset.whole ? t.cues.at(-1) : t.cues[cueIndex(t) + 1];
+    if (end) el.textContent = clock(end.at - elapsed(t));
+  }
+}
+
+function drawTimers() {
+  const here = $("#timer");
+  if (here) here.innerHTML = timerBox(view.key, view.step.timer);
+  $("#chips").innerHTML = Object.entries(timers).filter(([key]) => key !== view.key).map(([key, t]) => isDone(t)
+    ? `<button class="chip done" data-act="reset" data-key="${key}"><span>${t.cues.at(-1).do}</span><span>OK</span></button>`
+    : `<button class="chip" data-act="open" data-key="${key}"><span>${t.label}</span><span data-clock="${key}" data-whole="1"></span></button>`).join("");
+}
+
+function timerBox(key, spec) {
+  const t = timers[key];
+  if (!t) {
+    const picked = pickedFor(key, spec), minutes = spec.cues(...picked).at(-1).at / 60;
+    return `<div class="timer"><p>${spec.prompt}</p>
+      ${(spec.ask ?? []).map((ask, a) => `<fieldset><legend>${ask.q}</legend><div class="options">${ask.options.map((option, o) =>
+        `<button data-act="answer" data-ask="${a}" data-option="${o}" aria-pressed="${picked[a] === o}">${option}</button>`).join("")}</div></fieldset>`).join("")}
+      <div class="buttons"><button class="main" data-act="start">Start ${minutes} minutes</button></div></div>`;
+  }
+  const i = cueIndex(t), next = t.cues[i + 1];
+  if (!next) return `<div class="timer started done"><p class="now" aria-live="assertive">${t.cues[i].do}</p>
+    <div class="buttons"><button data-act="more">1 more minute</button><button data-act="reset" data-key="${key}">Clear the timer</button></div></div>`;
+  return `<div class="timer started"><p class="now" aria-live="assertive">${t.cues[i].do}</p>
+    <p class="clock" data-clock="${key}"></p>
+    <p>Next: <b>${next.next}</b>${t.cues.length - i > 2 ? `. <span class="muted">It comes out in <span data-clock="${key}" data-whole="1"></span>.</span>` : ""}</p>
+    <div class="buttons"><button data-act="pause">${t.pausedAt ? "Carry on" : "Pause"}</button><button data-act="reset" data-key="${key}">Clear</button></div></div>`;
+}
+const pickedFor = (key, spec) => (spec.ask ?? []).map((ask, a) => answers[key]?.[a] ?? ask.usual);
+
+function startTimer(key, label, cues) {
+  timers[key] = { label, cues, startedAt: Date.now(), heard: 0 };
+  beep(1);
+}
+
+/* ---------- Keeping the screen on ---------- */
+
+let awake;
+async function keepAwake() {
+  if (view.step && document.visibilityState === "visible") {
+    awake ??= navigator.wakeLock?.request("screen").catch(() => null);
+  } else if (awake) {
+    const lock = awake;
+    awake = null;
+    (await lock)?.release();
+  }
+}
+document.addEventListener("visibilitychange", keepAwake);
+
+/* ---------- Pages ---------- */
+
+const list = (tag, cls, rows) => rows?.length ? `<${tag} class="${cls}">${rows.map(row => `<li>${row}</li>`).join("")}</${tag}>` : "";
+const photo = (name, cls = "") => `<img class="${cls}" src="img/${PHOTOS[name].file}" alt="${PHOTOS[name].alt}">`;
+const figure = ([name, caption]) => `<figure>${photo(name)}<figcaption>${caption}</figcaption></figure>`;
+const facts = r => `<div class="facts">${r.facts.map(([value, label]) => `<div><b>${value}</b>${label}</div>`).join("")}</div>`;
+const tabs = here => [["", "Recipes"], ["shop", "Shopping list"]].map(([to, name]) =>
+  `<a class="button" href="#${to}" ${to === here ? 'aria-current="page"' : ""}>${name}</a>`).join("");
+
+function show({ top, main, bar, title }) {
+  document.title = title;
+  $("#top").innerHTML = top + `<div id="chips"></div>`;
+  $("#app").innerHTML = main;
+  $("#bar").innerHTML = bar;
+  drawTimers();
+  tick();
+  keepAwake();
+}
+
+function homePage() {
+  show({
+    title: "Recipes",
+    top: `<div class="row"><b>Recipes</b></div>`,
+    main: RECIPES.map(r => `<a class="card" href="#${r.id}">${photo(r.photo, "cover")}
+      <div class="in"><h1>${r.title}</h1><p>${r.blurb}</p>${facts(r)}</div></a>`).join(""),
+    bar: tabs(""),
+  });
+}
+
+const GROUPS = [["fresh", "Buy fresh"], ["keeps", "Buy once, lasts for weeks"], ["cupboard", "Check your cupboard"]];
+const isTicked = item => item.id in have && (item.group !== "fresh" || Date.now() - have[item.id] < FRESH_TICK_LASTS);
+
+function shopPage() {
+  const r = RECIPES.find(r => r.id === load("tonight")) ?? RECIPES[0];
+  const left = r.items.filter(item => item.group !== "cupboard" && !isTicked(item)).length;
+  show({
+    title: "Shopping list",
+    top: `<div class="row"><b>Shopping list</b><span class="count">${left ? left + " to buy" : "Nothing left to buy"}</span></div>`,
+    main: `<p>For <a href="#${r.id}">${r.title.toLowerCase()}</a>. Tick what you already have.</p>` + GROUPS.map(([group, name]) =>
+      `<section><h2>${name}</h2>${r.items.filter(item => item.group === group).map(item => `
+        <label class="item ${isTicked(item) ? "got" : ""}"><input type="checkbox" data-item="${item.id}" ${isTicked(item) ? "checked" : ""}>
+          <span><b>${item.name}</b><span>${item.buy}</span>${item.pick ? `<small>${item.pick}</small>` : ""}</span></label>
+        ${item.photos ? `<div class="pics">${item.photos.map(figure).join("")}</div>` : ""}`).join("")}</section>`).join(""),
+    bar: tabs("shop"),
+  });
+}
+
+function recipePage(r) {
+  save("tonight", r.id);
+  const { portions } = r;
+  const used = new Set([r.photo, ...r.items.flatMap(item => (item.photos ?? []).map(p => p[0])), ...r.steps.flatMap(step => step.photo ? [step.photo[0]] : [])]);
+  show({
+    title: r.title,
+    top: `<div class="row"><a href="#">‹ Recipes</a></div>`,
+    main: `<div class="card">${photo(r.photo, "cover")}<div class="in"><h1>${r.title}</h1><p>${r.blurb}</p>${facts(r)}</div></div>
+      <section><h2>What makes it taste amazing</h2><ol class="flavour">${r.flavour.map(([what, why]) => `<li><b>${what}</b><span>${why}</span></li>`).join("")}</ol></section>
+      <section><h2>What goes in</h2><table><tbody>${r.items.map(item => `<tr><th scope="row">${item.name}</th><td>${item.use}</td></tr>`).join("")}</tbody></table>
+        <p><b>You need:</b> ${r.tools}</p></section>
+      <section><h2>Not very hungry?</h2><p>${portions.text}</p>
+        <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead>
+        <tbody>${portions.rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
+        <small>${portions.note}</small></section>
+      <section class="method"><h2>How to cook it</h2>${r.steps.map((step, i) => `<h3>${i + 1}. ${step.title}</h3>${list("ol", "do", step.do)}${list("ul", "tips", step.tips)}`).join("")}</section>
+      <section><h2>Leftovers</h2><p>${r.leftovers}</p></section>
+      <section class="credits"><p>Photos, cropped: ${[...used].map(name => PHOTOS[name]).map(p =>
+        `<a href="${p.source}">${p.by}</a> (<a href="${p.licenceUrl}">${p.licence}</a>)`).join(", ")}.</p></section>`,
+    bar: `<a class="button" href="#shop">Shopping list</a><a class="button main" href="#${r.id}/cook">Start cooking</a>`,
+  });
+}
+
+function cookPage(r, number) {
+  const step = r.steps[number - 1], next = r.steps[number];
+  view = { recipe: r, number, step, key: r.id + "/" + number };
+  show({
+    title: step.title,
+    top: `<div class="row"><a href="#${r.id}">‹ ${r.title}</a><span class="count">${number} of ${r.steps.length}</span></div>
+      <div class="track"><i style="width:${number / r.steps.length * 100}%"></i></div>`,
+    main: `<div class="cook"><h1>${step.title}</h1>
+      ${step.art ? `<img class="art" src="img/${step.art[0]}" alt="${step.art[1]}">` : ""}
+      ${list("ol", "do", step.do)}
+      ${step.timer ? `<div id="timer"></div>` : ""}
+      ${list("ul", "tips", step.tips)}
+      ${step.photo ? `<section>${figure(step.photo)}</section>` : ""}</div>`,
+    bar: (number > 1 ? `<button class="back" data-act="step" data-to="${number - 1}">Back</button>` : "") + (next
+      ? `<button class="main" data-act="step" data-to="${number + 1}">Next: ${next.title.toLowerCase()}</button>`
+      : `<button class="main" data-act="finish">Finished</button>`),
+  });
+}
+
+function route() {
+  const [id, mode, number] = location.hash.slice(1).split("/");
+  const r = RECIPES.find(r => r.id === id);
+  view = {};
+  if (r && mode === "cook") cookPage(r, Math.min(Math.max(Number(number) || 1, 1), r.steps.length));
+  else if (r) recipePage(r);
+  else if (id === "shop") shopPage();
+  else homePage();
+  scrollTo(0, 0);
+}
+// Moving between steps replaces the address, so the phone's back button leaves cooking in one press.
+function goTo(hash) {
+  history.replaceState(null, "", "#" + hash);
+  route();
+}
+
+const actions = {
+  step: data => goTo(view.recipe.id + "/cook/" + data.to),
+  finish: () => {
+    for (const key in timers) delete timers[key];
+    goTo(view.recipe.id);
+  },
+  open: data => {
+    const [id, number] = data.key.split("/");
+    goTo(id + "/cook/" + number);
+  },
+  answer: data => {
+    answers[view.key] = pickedFor(view.key, view.step.timer);
+    answers[view.key][data.ask] = Number(data.option);
+    save("answers", answers);
+  },
+  start: () => {
+    const { label, cues } = view.step.timer;
+    startTimer(view.key, label, cues(...pickedFor(view.key, view.step.timer)));
+    scrollTo(0, 0); // a started timer moves to the top of the step
+  },
+  more: () => {
+    const { label, cues } = timers[view.key], last = cues.at(-1);
+    startTimer(view.key, label, [{ at: 0, do: "One more minute" }, { ...last, at: 60 }]);
+  },
+  pause: () => {
+    const t = timers[view.key];
+    if (t.pausedAt) { t.startedAt += Date.now() - t.pausedAt; delete t.pausedAt; }
+    else t.pausedAt = Date.now();
+  },
+  reset: data => { delete timers[data.key]; },
+};
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-act]");
+  if (!button) return;
+  actions[button.dataset.act](button.dataset);
+  save("timers", timers);
+  drawTimers();
+  tick();
+});
+document.addEventListener("change", event => {
+  const { item } = event.target.dataset;
+  if (!item) return;
+  if (event.target.checked) have[item] = Date.now();
+  else delete have[item];
+  save("have", have);
+  const y = scrollY;
+  shopPage();
+  scrollTo(0, y);
+});
+
+for (const key in timers) if (elapsed(timers[key]) > timers[key].cues.at(-1).at + FINISHED_TIMER_LASTS) delete timers[key];
+addEventListener("hashchange", route);
+route();
+setInterval(tick, 250);
+</script>
+</body>
+</html>
