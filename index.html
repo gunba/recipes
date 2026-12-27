@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='82' font-size='82'>🥩</text></svg>">
 <style>
   @font-face { font-family: Sign; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); }
-  :root { --bg: #0d0b09; --raised: #1f1a15; --line: #3b332a; --text: #fff8ec; --muted: #c0b4a3; --time: #ffcf4a; --ready: #a4e36c; --ink: #1a1206; --cm: 37.8px; }
+  :root { --bg: #0d0b09; --raised: #1f1a15; --line: #3b332a; --text: #fff8ec; --muted: #c0b4a3; --time: #ffcf4a; --heat: #ff8a3d; --ready: #a4e36c; --ink: #1a1206; --cm: 37.8px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
   body { background: var(--bg); color: var(--text); min-height: 100dvh; font: 17px/1.42 system-ui, -apple-system, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -30,20 +30,60 @@
   .rim circle { fill: none; stroke: var(--time); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; }
   .rim .rail { stroke: #ffffff1f; }
 
+  /* How to do one thing, for someone who has never done it */
+  .how { list-style: none; counter-reset: step; font-size: 1.06rem; line-height: 1.36; }
+  .how li { position: relative; padding-left: 1.5rem; }
+  .how li + li { margin-top: 9px; }
+  .how li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; font: 700 1.4rem/1.1 Sign, sans-serif; color: var(--time); }
+  .trouble { list-style: none; color: var(--muted); margin-top: 14px; }
+  .trouble li + li { margin-top: 6px; }
+  .trouble b { color: var(--text); }
+
+  /* Where the knob on the stove should point */
+  .knob { display: flex; align-items: center; gap: 8px; font-size: .84rem; line-height: 1.15; color: var(--muted); }
+  .knob svg { flex: none; width: 60px; }
+  .knob circle { fill: #ffffff2b; }
+  .knob .on { fill: var(--heat); }
+  .knob .cap { fill: #332c25; stroke: #7a6e61; stroke-width: 1.5; }
+  .knob path { stroke: var(--text); stroke-width: 7; stroke-linecap: round; }
+  .knob g { transform-origin: 50px 50px; transform: rotate(var(--to)); animation: turn .8s .25s ease-out backwards; }
+  .knob b { display: block; font-size: 1rem; color: var(--text); }
+  @keyframes turn { from { transform: rotate(var(--from)); } }
+
   /* Front page: the hour as a clock face */
   .page { width: min(100%, 620px); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
   .home { min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
   .home h1 { font-size: clamp(2.7rem, 14vw, 4.6rem); }
-  .dial { position: relative; width: min(100%, 62dvh); aspect-ratio: 1; margin: 0 auto; }
+  .dial { position: relative; flex: none; width: min(100%, 55dvh); aspect-ratio: 1; margin: 0 auto; view-transition-name: dial; }
   .dial .face { position: absolute; inset: 0; }
   .dial button { position: absolute; padding: 0; min-height: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); aspect-ratio: 1; }
   .dial button img { width: 100%; height: 100%; border-radius: 50%; display: block; }
-  .dial .spot { width: 19.5%; box-shadow: 0 0 0 1.5px #ffffff3d, 0 0 0 5px var(--bg); }
+  .dial .spot { width: 18%; box-shadow: 0 0 0 1.5px #ffffff3d, 0 0 0 5px var(--bg); }
   .dial .spot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--time); }
   .dial .spot b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); background: var(--bg); border-radius: 9px; padding: 0 6px; font-size: 1.12rem; line-height: 1.25; color: var(--time); }
-  .dial .centre { left: 50%; top: 50%; width: 52%; }
-  .caption { text-align: center; font-size: 1.9rem; min-height: 1.1em; }
+  .dial .centre { left: 50%; top: 50%; width: 54%; }
+  .caption { text-align: center; font-size: 1.9rem; }
   .caption b { color: var(--time); }
+  .hint { text-align: center; color: var(--muted); margin-top: 6px; }
+
+  /* The same clock with one part picked: how to do it is written underneath, and Next goes through the hour */
+  .picked { justify-content: flex-start; gap: 18px; padding-bottom: 0; }
+  .picked .dial { width: min(100%, 47dvh); }
+  .picked .caption { text-align: left; font-size: 2.1rem; margin-bottom: 12px; }
+  .part section { display: flow-root; }
+  .part section + section { margin-top: 26px; }
+  .part h2 { display: flex; align-items: center; gap: 12px; font-size: 1.8rem; margin-bottom: 10px; }
+  .part h2 img { width: 62px; border-radius: 50%; }
+  .part .knob { float: right; flex-direction: column; gap: 2px; width: 98px; margin: 0 0 6px 14px; text-align: center; }
+  .part .size { float: right; margin: 0 -18px 6px 14px; }
+  .ends { position: sticky; bottom: -1px; margin: auto -18px 0; padding: 26px 18px max(17px, env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 76%, transparent); }
+  ::view-transition { pointer-events: none; }
+  @media (min-width: 900px) {
+    .picked { width: min(100%, 1240px); display: grid; grid-template: 1fr auto / 1.1fr 1fr; column-gap: 56px; }
+    .picked .dial { width: min(100%, 92dvh); grid-row: 1 / 3; align-self: start; position: sticky; top: 22px; }
+    .part { align-self: center; padding-top: 40px; font-size: 1.1rem; }
+    .part .how { font-size: 1.25rem; }
+  }
   .pair { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
   .pair > * { min-height: 64px; font-size: 1.75rem; line-height: 1; }
   .links { text-align: center; }
@@ -61,8 +101,8 @@
   .goods [aria-pressed=true] .rim circle { stroke: var(--ready); }
   .goods [aria-pressed=true] .disc::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--ready); }
   .shop h2 { margin: 18px 0 8px; font-size: 1.7rem; }
-  .cupboard { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
-  .cupboard button { min-height: 44px; padding: 6px 14px; font-weight: 600; }
+  .cupboard { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
+  .cupboard button { min-height: 42px; padding: 5px 13px; font-size: .97rem; font-weight: 600; }
   .cupboard [aria-pressed=true] { color: var(--ready); border-color: var(--ready); }
 
   /* A length drawn at its real size, to hold food against */
@@ -70,7 +110,7 @@
   .size i { flex: none; width: 26px; border: solid var(--time); border-width: 3px 0; background: linear-gradient(var(--time), var(--time)) center / 3px 100% no-repeat; }
 
   /* Cooking: one picture to match, filling the screen. The whole screen is the button. */
-  .stage { position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 10px; background: var(--bg); overflow: hidden;
+  .stage { position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: auto auto minmax(150px, 1fr) minmax(0, auto) auto; gap: 10px; background: var(--bg); overflow: hidden;
     padding: max(10px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; }
   .bar { display: flex; gap: 4px; height: 4px; }
   .bar span { flex: 1; border-radius: 4px; background: #ffffff2b; overflow: hidden; }
@@ -92,16 +132,19 @@
   .label { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 42%; padding: 5px 11px; border-radius: 12px; background: rgb(10 8 6 / .84);
     font-weight: 700; font-size: clamp(.9rem, 4vw, 1.08rem); line-height: 1.2; text-align: center; }
   .label.wide { max-width: 78%; }
-  .words { display: flex; justify-content: space-between; gap: 12px; min-height: 176px; }
+  @container (max-height: 330px) { .label { display: none; } }
+  .words { display: flex; justify-content: space-between; gap: 12px; overflow: hidden auto; margin-right: -18px; padding: 0 18px 3px 0; }
   .words > div:first-child { flex: 1; min-width: 0; }
-  .words h1 { font-size: clamp(2.7rem, 14.2vw, 4.9rem); }
-  .words p { font-size: 1.16rem; color: var(--muted); margin-top: 8px; }
+  .words h1 { font-size: clamp(2.3rem, 11.6vw, 3.8rem); }
+  .words p { font-size: 1.12rem; line-height: 1.34; color: var(--muted); margin-top: 7px; }
+  .words .how { margin-top: 10px; }
   .words .button { margin-top: 12px; }
-  .digits { font-size: clamp(4.4rem, 24vw, 8rem); line-height: .9; color: var(--time); font-variant-numeric: tabular-nums; }
-  .run .words { min-height: 212px; }
-  .run .words p + .digits, .run .words h1 + .digits { margin-top: 8px; }
-  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .picks button { min-height: 46px; padding: 4px 8px; font-size: 1rem; }
+  .digits { font-size: clamp(4rem, 21vw, 8rem); line-height: .9; color: var(--time); font-variant-numeric: tabular-nums; margin-top: 8px; overflow: clip; }
+  .run .words { min-height: 262px; }
+  .run .words h1 { font-size: clamp(2.5rem, 12.6vw, 4.4rem); }
+  .run .words p { color: var(--text); }
+  .picks { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px; margin-top: 12px; line-height: 1.2; }
+  .picks button { min-height: 46px; padding: 4px 14px; font-size: 1rem; }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; }
   .foot p { flex: 1; text-align: right; color: var(--time); font-weight: 700; line-height: 1.2; }
   .foot p:first-child { text-align: center; }
@@ -134,20 +177,44 @@
     .bar { grid-column: 1 / -1; }
     .window { grid-column: 1; grid-row: 2 / -1; margin: 0; }
     .top, .words, .foot { grid-column: 2; }
-    .words { align-items: center; min-height: 0 !important; }
+    .words { align-items: safe center; min-height: 0 !important; }
     .top { min-height: 52px; }
-    .words h1 { font-size: min(5.8vw, 13dvh); }
+    .words h1, .run .words h1 { font-size: min(5.8vw, 13dvh); }
     .digits { font-size: min(12vw, 24dvh); }
     .words p { font-size: 1rem; margin-top: 5px; }
+    .words .how { font-size: 1rem; }
     .picks { margin-top: 6px; }
     .picks button { min-height: 40px; }
+  }
+  @media (min-width: 900px) and (min-height: 700px) { .words p, .words .how { font-size: 1.3rem; } }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .stage { gap: 6px 28px; }
+    .words h1, .run .words h1 { font-size: 11dvh; }
+    .words .how { font-size: .92rem; line-height: 1.28; margin-top: 5px; }
+    .words .how li + li { margin-top: 4px; }
+    .words .button { min-height: 44px; margin-top: 4px; }
+    .run .words > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; }
+    .run .words p { grid-area: 2 / 1 / 3 / 3; }
+    .digits, .run .digits { font-size: 21dvh; margin: 0; }
+  }
+  /* A small phone */
+  @media (orientation: portrait) and (max-height: 720px) {
+    .stage { gap: 7px; }
+    .top { min-height: 54px; }
+    .others button { width: 54px; }
+    .others b { font-size: 1.5rem; }
+    .words h1 { font-size: 2.2rem; }
+    .words .how { font-size: 1rem; line-height: 1.32; margin-top: 7px; }
+    .words .how li + li { margin-top: 6px; }
+    .picks { margin-top: 8px; gap: 6px 10px; font-size: .95rem; }
+    .hint { display: none; }
   }
 
   /* The same recipe in words */
   .text h1 { font-size: 3.2rem; margin: 6px 0 14px; }
   .text h2 { font-size: 2.1rem; margin: 34px 0 10px; color: var(--time); }
   .text h3 { font-size: 1.12rem; margin: 18px 0 3px; }
-  .text li { margin: 0 0 8px 1.2em; }
+  .text ol:not(.how) li { margin: 0 0 8px 1.2em; }
   .text table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; text-align: left; }
   .text th, .text td { padding: 8px 6px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
   .text td:first-child { font-variant-numeric: tabular-nums; }
@@ -176,10 +243,11 @@ const FRESH_TICK_LASTS = 48 * 3600e3, FORGOTTEN_AFTER = 3 * 3600e3;
 const recipe = RECIPES[0];
 const have = load("got", {});  // item id -> when it was ticked
 
-// The dinner being cooked: {recipe, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
+// The dinner being cooked: {recipe, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
+// frames is how many the recipe had at the start, because a changed recipe can't be carried on from the same place.
 // run is the time at the stove: {cues, seconds, startedAt, pausedAt, heard}.
 let cook = load("cooking", null);
-if (cook && (cook.recipe !== recipe.id || Date.now() - cook.seen > FORGOTTEN_AFTER)) cook = null;
+if (cook && (cook.recipe !== recipe.id || cook.frames !== recipe.frames.length || Date.now() - cook.seen > FORGOTTEN_AFTER)) cook = null;
 const keep = () => { if (cook) cook.seen = Date.now(); save("cooking", cook); };
 
 const frameNow = () => recipe.frames[cook.frame];
@@ -229,7 +297,7 @@ function start({ id, minutes, photo, rings }) {
   cook.timers[id] = { ends: Date.now() + minutes * 60e3, minutes, photo, rings };
 }
 function begin() {
-  cook = { recipe: recipe.id, frame: 0, timers: {} };
+  cook = { recipe: recipe.id, frames: recipe.frames.length, frame: 0, timers: {} };
   // Everything is fetched now, so that nothing at the stove waits for the network.
   for (const photo of new Set([...recipe.frames.map(f => f.photo), ...recipe.frames.flatMap(f => f.run ? f.run(picks()).cues.map(cue => cue.photo) : [])])) {
     if (photo) new Image().src = "img/" + photo + ".webp";
@@ -297,16 +365,30 @@ const small = name => `img/${name}-s.webp`;
 const picture = (name, cls = "now") => `<img class="${cls}" src="img/${name}.webp" alt="">`;
 const rim = timer => `<svg class="rim" viewBox="0 0 100 100" aria-hidden="true"><circle class="rail" cx="50" cy="50" r="48.7"/>${
   timer ? `<circle data-ring="${timer}" cx="50" cy="50" r="48.7" pathLength="1"/>` : ""}</svg>`;
-const size = ([cm, name]) => `<div class="size"><span><b>${name}</b><br>${cm} cm<br><span class="muted">real size</span></span><i style="height:calc(var(--cm) * ${cm})"></i></div>`;
+const size = ([cm, name]) => `<div class="size">${name ? `<span><b>${name}</b><br>${cm} cm<br><span class="muted">real size</span></span>` : ""}<i style="height:calc(var(--cm) * ${cm})"></i></div>`;
+
+const steps = how => `<ol class="how">${how.map(step => `<li>${step}</li>`).join("")}</ol>`;
+const trouble = wrong => wrong ? `<ul class="trouble">${wrong.map(([looks, fix]) => `<li><b>${looks}?</b> ${fix}</li>`).join("")}</ul>` : "";
+
+const KNOB = { 1: "As high as it goes", .75: "Three-quarters up", .6: "Just over halfway", .5: "Halfway", .4: "Just under halfway", 0: "Off" };
+let knobWas = 0; // where the last knob pointed, so that the next one turns from there
+function knob(heat) {
+  if (heat === undefined) return "";
+  const angle = level => 270 * level - 135, from = knobWas;
+  knobWas = heat;
+  const dots = Array.from({ length: 11 }, (_, i) => `<circle class="${heat && i / 10 < heat + .04 ? "on" : ""}" cx="50" cy="6" r="4.6" transform="rotate(${angle(i / 10)} 50 50)"/>`).join("");
+  return `<div class="knob"><svg viewBox="0 0 100 100" aria-hidden="true">${dots}<g style="--from:${angle(from)}deg;--to:${angle(heat)}deg"><circle class="cap" cx="50" cy="50" r="33"/><path d="M50 23v14"/></g></svg><span>Stove knob<b>${KNOB[heat]}</b></span></div>`;
+}
 
 let shown; // the photo on screen, so that the next one can take over from it
 function draw(effect = "", cueing) {
   const frame = frameNow(), { run } = cook, i = run ? cueIndex() : 0, now = run ? run.cues[i] : frame;
   const timer = run ? "run" : frame.waits;
-  const steps = recipe.frames.filter(f => !f.waits), done = recipe.frames.slice(0, cook.frame + 1).filter(f => !f.waits).length - 1;
+  const parts = recipe.frames.filter(f => !f.waits), done = recipe.frames.slice(0, cook.frame + 1).filter(f => !f.waits).length - 1;
   const previous = recipe.frames[recipe.frames.slice(0, cook.frame).findLastIndex(f => !f.waits)];
   const others = Object.entries(cook.timers).filter(([id]) => id !== frame.waits);
-  const segments = run ? run.cues.map((_, c) => [c < i, c === i]) : steps.map((_, s) => [s <= done, false]);
+  const segments = run ? run.cues.map((_, c) => [c < i, c === i]) : parts.map((_, p) => [p <= done, false]);
+  const measured = recipe.picks.findIndex(pick => pick.cm), length = now.size ?? (now.picks && measured >= 0 && [recipe.picks[measured].cm[picks()[measured]]]);
   const before = shown && shown !== now.photo ? shown : "";
   shown = now.photo;
   $("#app").innerHTML = `<main class="stage ${run ? "run" : ""} ${cueing ? "cue" : ""}" data-act="next">
@@ -314,17 +396,21 @@ function draw(effect = "", cueing) {
     <div class="top">
       ${previous && !run && !previous.run ? '<button data-act="back" aria-label="Back">‹</button>' : ""}
       ${run ? '<p class="sign togo"><span data-digits="all"></span> to go</p>' : ""}
+      ${knob(now.heat)}
       <div class="others">${others.map(([id, t]) => `<button class="disc ${t.told && t.rings ? "over" : ""}" data-act="look" data-id="${id}" aria-label="${id}">
         <div class="food"><img src="${small(t.photo)}" alt=""></div>${rim(id)}<b class="sign" data-minutes="${id}"></b></button>`).join("")}</div>
     </div>
     <div class="window"><div class="disc big ${effect}"><div class="food">${effect !== "enter" && before ? picture(before, "old") : ""}${picture(now.photo)}</div>${rim(timer)}
       ${(now.labels ?? []).map(([x, y, text]) => `<span class="label ${x === 50 ? "wide" : ""}" style="left:${x}%;top:${y}%">${text}</span>`).join("")}</div></div>
     <div class="words"><div aria-live="assertive"><h1 class="sign">${now.do}</h1>
-      ${now.more ? `<p>${now.more}</p>` : ""}
+      ${now.more ? `<p>${now.more}</p>` : ""}${now.how ? steps(now.how) : ""}
       ${timer ? `<div class="digits sign" data-digits="${timer}" aria-live="off"></div>` : ""}
       ${now.video ? `<a class="button" href="${recipe.video.url}" target="_blank" rel="noopener">▶ ${recipe.video.name}</a>` : ""}
-      ${now.picks ? `<div class="picks">${recipe.picks.map((pick, p) => `<button data-act="pick" data-pick="${p}">${pick.options[picks()[p]]} ⇄</button>`).join("")}</div>` : ""}</div>
-      ${now.size ? size(now.size) : ""}</div>
+      ${now.picks ? `<div class="picks">${recipe.picks.map((pick, p) => {
+        const [name, meaning] = pick.options[picks()[p]];
+        return `<button data-act="pick" data-pick="${p}">${name} ⇄</button><span>${meaning}</span>`;
+      }).join("")}</div>` : ""}</div>
+      ${length ? size(length) : ""}</div>
     <div class="foot">${run
       ? `<button data-act="pause">${run.pausedAt ? "Carry on" : "Pause"}</button>${run.pausedAt ? '<button data-act="again">Start again</button>' : '<button data-act="more">+1 min</button>'}<button data-act="wrong">Looks wrong?</button>`
       : (frame.notYet ? `<button data-act="notYet">${frame.notYet.name}</button>` : "") + (frame.wrong ? '<button data-act="wrong">Looks wrong?</button>' : "")
@@ -350,21 +436,32 @@ function paint() {
   if (live) live.style.width = (1 - share(time("run"))) * 100 + "%";
 }
 
-let peek = null; // the part of the hour picked on the clock
-function homePage() {
+// The front page. With a part of the hour picked, it explains how to do that part.
+function homePage(part) {
   const eat = new Date(Date.now() + recipe.minutes * 60e3).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
-  const spots = recipe.clock.map(([minute, photo, what], i) => {
-    const angle = minute / 60 * 2 * Math.PI;
-    return `<button class="spot" data-act="peek" data-spot="${i}" aria-pressed="${peek === i}" aria-label="${minute} minutes: ${what}" style="left:${50 + 40 * Math.sin(angle)}%;top:${50 - 40 * Math.cos(angle)}%">
-      <img src="${small(photo)}" alt=""><b class="sign">${minute || "Start"}</b></button>`;
+  const last = recipe.clock.at(-1); // the finished plate, which sits in the middle
+  const spots = recipe.clock.slice(0, -1).map(p => {
+    const angle = p.at / 60 * 2 * Math.PI;
+    return `<button class="spot" data-act="part" data-part="${p.id}" aria-pressed="${p === part}" aria-label="${p.at} minutes: ${p.name}" style="left:${50 + 41 * Math.sin(angle)}%;top:${50 - 41 * Math.cos(angle)}%">
+      <img src="${small(p.photo)}" alt=""><b class="sign">${p.at || "Start"}</b></button>`;
   }).join("");
   const marks = Array.from({ length: 60 }, (_, m) => `<line x1="50" y1="${m % 5 ? 1.2 : .4}" x2="50" y2="${m % 5 ? 2.2 : 3}" transform="rotate(${m * 6} 50 50)" stroke="${m % 5 ? "#5b5146" : "#c0b4a3"}" stroke-width="${m % 5 ? .35 : .6}"/>`).join("");
-  const at = recipe.clock[peek];
+  const dial = `<div class="dial"><svg class="face" viewBox="0 0 100 100" aria-hidden="true">${marks}</svg>${spots}
+      <button class="centre" data-act="part" data-part="${(part ?? last).id}" aria-label="${part ? "Close" : last.name}"><img src="img/${(part ?? last).photo}.webp" alt=""></button></div>`;
+  if (part) {
+    const frames = part.how ? [part] : (part.frames ?? [part.id]).map(id => recipe.frames.find(f => f.id === id));
+    const next = recipe.clock[recipe.clock.indexOf(part) + 1], title = `<p class="caption sign"><b>${part.at ? part.at + " min" : "Start"}</b> ${part.name}</p>`;
+    $("#app").innerHTML = `<main class="page home picked">${dial}
+      <div class="part">${frames.length > 1 ? title : ""}${frames.map(f => `<section>${knob(f.heat)}${f.size ? size(f.size) : ""}
+        ${frames.length > 1 ? `<h2 class="sign"><img src="${small(f.photo)}" alt="">${f.do}</h2>` : title}${steps(f.how)}${trouble(f.wrong)}</section>`).join("")}</div>
+      <div class="pair ends"><button class="sign" data-act="close">Close</button>${next
+        ? `<button class="main sign" data-act="part" data-part="${next.id}">Next</button>` : '<button class="main sign" data-act="cook">Cook</button>'}</div></main>`;
+    return;
+  }
   $("#app").innerHTML = `<main class="page home">
     <h1 class="sign">${recipe.title}</h1>
-    <div class="dial"><svg class="face" viewBox="0 0 100 100" aria-hidden="true">${marks}</svg>${spots}
-      <button class="centre" data-act="${at ? "unpeek" : "cook"}" aria-label="${at ? "Back to the finished plate" : "Start cooking"}"><img src="img/${at ? at[1] : recipe.photo}.webp" alt=""></button></div>
-    <p class="caption sign">${at ? `<b>${at[0]} min</b> ${at[2]}` : cook ? "You're part way through" : `Start now, eat at <b>${eat}</b>`}</p>
+    ${dial}
+    <div><p class="caption sign">${cook ? "You're part way through" : `Start now, eat at <b>${eat}</b>`}</p><p class="hint">Tap a photo to see how to do it</p></div>
     <div><div class="pair"><a class="button sign" href="#shop">Shop</a><button class="main sign" data-act="cook">${cook ? "Carry on" : "Cook"}</button></div>
       <div class="links"><a class="button" href="#words">Read it in words</a>${cook ? '<button data-act="restart">Start again</button>' : ""}</div></div></main>`;
 }
@@ -391,9 +488,9 @@ function wordsPage() {
     <ol>${recipe.flavour.map(([what, why]) => `<li><b>${what}</b> ${why}</li>`).join("")}</ol>
     <h2 class="sign">How to cook it</h2>
     <p><a href="${recipe.video.url}" target="_blank" rel="noopener">${recipe.video.name}</a>. He uses the same method. You can leave out the thyme, and you don't need to take the steak out of the fridge early.</p>
-    ${recipe.frames.filter(f => !f.waits).map((f, i) => `<h3>${i + 1}. ${f.do}</h3>${f.run
-      ? `<table><tbody>${cues.map(cue => `<tr><td>${clock(cue.at)}</td><td>${cue.words}</td></tr>`).join("")}</tbody></table><p class="muted">These times are for ${recipe.picks.map((pick, p) => pick.options[picks()[p]].toLowerCase()).join(", ")}.</p>`
-      : `<p>${f.words}</p>`}${f.wrong ? `<ul class="muted">${f.wrong.map(([looks, fix]) => `<li><b>${looks}:</b> ${fix}</li>`).join("")}</ul>` : ""}`).join("")}
+    ${recipe.frames.filter(f => f.how || f.run).map(f => `<h3>${f.do}</h3>${f.run
+      ? `<table><tbody>${cues.map(cue => `<tr><td>${clock(cue.at)}</td><td><b>${cue.do}.</b> ${cue.more}</td></tr>`).join("")}</tbody></table><p class="muted">These times are for ${recipe.picks.map((pick, p) => pick.options[picks()[p]][0].toLowerCase()).join(", ")}.</p>`
+      : steps(f.how)}${trouble(f.wrong)}`).join("")}
     <h2 class="sign">Not very hungry?</h2><p>${recipe.portions.text}</p>
     <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead><tbody>${recipe.portions.rows.map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
     <p class="muted">${recipe.portions.note}</p>
@@ -407,8 +504,14 @@ const steakRunFor = r => r.frames.find(f => f.run).run(picks());
 const actions = {
   cook: () => { location.hash = "cook"; },
   restart: () => { cook = null; save("cooking", null); location.hash = "cook"; },
-  peek: ({ spot }) => { peek = peek === Number(spot) ? null : Number(spot); homePage(); },
-  unpeek: () => { peek = null; homePage(); },
+  // Moving from part to part keeps one entry in the history, so that the phone's Back button returns to the front page.
+  part: ({ part }) => {
+    const here = location.hash.slice(1);
+    if (part === here) actions.close();
+    else if (partCalled(here)) location.replace("#" + part);
+    else { openedHere = true; location.hash = part; }
+  },
+  close: () => openedHere ? history.back() : location.replace("#"),
   tick: ({ item }) => {
     if (isTicked(recipe.items.find(i => i.id === item))) delete have[item];
     else have[item] = Date.now();
@@ -453,7 +556,7 @@ const actions = {
     const { run } = cook, i = cueIndex(), cue = run.cues[i], again = elapsed() + 60;
     for (const later of run.cues.slice(i + 1)) later.at += again - cue.at;
     run.seconds += again - cue.at;
-    run.cues.splice(i, 1, { at: cue.at, photo: cue.photo, do: "One more minute" }, { ...cue, at: again });
+    run.cues.splice(i, 1, { at: cue.at, photo: cue.again ?? cue.photo, heat: run.cues[i - 1]?.heat ?? cue.heat, do: "One more minute" }, { ...cue, at: again });
     keep();
     draw();
   },
@@ -481,18 +584,25 @@ async function keepAwake() {
 }
 document.addEventListener("visibilitychange", keepAwake);
 
+const partCalled = id => recipe.clock.find(part => part.id === id);
+let openedHere = false; // whether the part on screen was opened from the front page, so that Close can go back to it
 function route() {
-  const page = location.hash.slice(1);
+  const page = location.hash.slice(1), part = partCalled(page), hadClock = $(".dial"), hadPart = $(".picked");
   if ($("#sheet").open) $("#sheet").close();
   shown = null;
-  peek = null;
+  if (!part) openedHere = false;
   document.title = recipe.title;
-  if (page === "cook") cook ? draw("enter") : begin();
-  else if (page === "shop") shopPage();
-  else if (page === "words") wordsPage();
-  else homePage();
+  const show = () => {
+    if (page === "cook") cook ? draw("enter") : begin();
+    else if (page === "shop") shopPage();
+    else if (page === "words") wordsPage();
+    else homePage(part);
+    scrollTo(0, 0);
+  };
+  // The clock slides up to make room for the words, and back down again.
+  if (document.startViewTransition && hadClock && !hadPart === !!part && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(show);
+  else show();
   keepAwake();
-  scrollTo(0, 0);
 }
 
 // Phones differ in how many pixels they count to a centimetre, but nearly all are about 6.8 cm wide.
