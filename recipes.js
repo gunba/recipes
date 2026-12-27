@@ -92,9 +92,10 @@ const RECIPES = [
       {
         id: "salt", photo: "salted", do: "Salt the steak",
         how: [
-          "Press the steak all over with paper towel until it's dry.",
+          "Take the steak out of its packet. If there's a soft pad underneath, throw the pad away.",
+          "Press the steak dry with paper towel. The white strip along one edge is fat, not skin. Leave it on.",
           "Put it on a plate. Sprinkle ½ teaspoon of salt over both sides and the edges. That's about 3 big pinches.",
-          "Put the plate in the fridge for 40 minutes, with nothing covering the steak.",
+          "Put the plate in the fridge for 40 minutes. Don't cover it.",
           "Wash your hands with soap, because raw meat carries germs.",
         ],
         onLeave: { id: "steak", minutes: 40, photo: "salted" },

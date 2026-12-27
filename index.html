@@ -108,6 +108,7 @@
   /* A length drawn at its real size, to hold food against */
   .size { flex: none; display: flex; align-items: center; gap: 10px; text-align: right; font-size: .95rem; line-height: 1.2; margin-right: -18px; }
   .size i { flex: none; width: 26px; border: solid var(--time); border-width: 3px 0; background: linear-gradient(var(--time), var(--time)) center / 3px 100% no-repeat; }
+  @media (pointer: fine) { .size .muted::after { content: " on a phone"; } }
 
   /* Cooking: one picture to match, filling the screen. The whole screen is the button. */
   .stage { position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: auto auto minmax(150px, 1fr) minmax(0, auto) auto; gap: 10px; background: var(--bg); overflow: hidden;
