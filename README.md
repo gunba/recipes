@@ -46,6 +46,15 @@ A frame has a `photo`, `do` (a few big words) and `how` (the steps, up to five s
 - `uses`: the id of a timer that this frame takes out of the corner.
 - `run`: a function that takes the choices and returns the cues for the time at the stove. A cue has `at` (seconds), `photo`, `do`, `more` and `heat`. `again` is the photo to show instead when the cook asks for another minute.
 
+Wording that has confused a first-time cook, and what to write instead:
+
+- When something is cut up, say what each piece is for.
+- When a sauce is made from what is already in the pan, say so, and say that nothing more is needed.
+- When a step mentions juice, foam or smoke, say what to do if there isn't any.
+- Measure and check meat at its thickest part, and say what to do when one end is thicker.
+- Put the fix for undercooked meat in the steps, not only behind "Looks wrong?".
+- On a step that is only waiting, say that there is nothing to do.
+
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges.
 
 ## Where the steak method comes from

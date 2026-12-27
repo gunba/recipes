@@ -606,9 +606,9 @@ function route() {
   keepAwake();
 }
 
-// Phones differ in how many pixels they count to a centimetre, but nearly all are about 6.8 cm wide.
-const narrow = Math.min(screen.width, screen.height);
-if (matchMedia("(pointer: coarse)").matches && narrow < 500) document.documentElement.style.setProperty("--cm", narrow / 6.8 + "px");
+// A browser can't measure its screen, but nearly all phones' screens are about 6.8 cm wide. The ones with 1280 pixels across are 6.83-inch models, which are wider.
+const narrow = Math.min(screen.width, screen.height), centimetres = Math.abs(narrow * devicePixelRatio - 1280) < 4 ? 7.27 : 6.8;
+if (matchMedia("(pointer: coarse)").matches && narrow < 500) document.documentElement.style.setProperty("--cm", narrow / centimetres + "px");
 addEventListener("hashchange", route);
 route();
 setInterval(tick, 200);

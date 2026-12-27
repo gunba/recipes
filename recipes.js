@@ -15,13 +15,13 @@ function steakRun([thick, done, fat, stalks]) {
   for (let flip = 1; flip < minutes; flip++) {
     const first = flip % 2 === 1;
     if (flip === butter) add(60, { flip: true, heat: .5, photo: first ? "pan-5" : "pan-4", do: "Flip. Butter and garlic in",
-      more: "Knob down to halfway. Tilt the pan, scoop up the melted butter and keep pouring it over the steak." });
+      more: "Add your second slice. Knob down to halfway. Tilt the pan and keep spooning the melted butter over the steak." });
     else if (flip > butter) add(60, { flip: true, photo: first ? "pan-5" : "pan-4", do: "Flip. Keep spooning", more: "Turn it over, then keep pouring the melted butter over it." });
     else if (flip === 4) add(60, { flip: true, heat: .5, photo: "pan-2b", do: "Flip. Heat down", more: "Turn it over with the tongs. Then turn the knob down to halfway." });
     else add(60, { flip: true, photo: flip === 1 ? "pan-1" : flip === 2 ? "pan-2" : first ? "pan-3" : "pan-2b", do: "Flip", more: "Turn it over with the tongs." });
   }
-  add(30, { photo: "rest", again: "pan-5", do: "Steak out", more: `Put it on the clean plate. Cut a small slit in the middle. It should be ${["deep pink", "light pink", "brown"][done]}. If it's too red, put it back and press +1 min.` });
-  add(60, { photo: "pan-6", heat: .6, do: "Asparagus in", more: "Put it in the same pan, with the butter. Add a pinch of salt and turn the knob up a little." });
+  add(40, { photo: "rest", again: "pan-5", do: "Steak out", more: `Leave it on the clean plate. Cut a small slit in the thickest part. It should be ${["deep pink", "light pink", "brown"][done]}. If it's too red, put it back and press +1 min.` });
+  add(60, { photo: "pan-6", heat: .6, do: "Asparagus in", more: "Put it in the same pan. Leave the melted butter in, because it's your sauce. Add a pinch of salt and turn the knob up a little." });
   for (let m = 1; m < [4, 6][stalks]; m++) {
     add(60, m === 1
       ? { photo: "pan-6", do: "Roll it around", more: "Use the tongs. Then warm your dinner plate under the hot tap, and dry it." }
@@ -50,7 +50,7 @@ const RECIPES = [
       { id: "heat", at: 44, photo: "pan-oil", name: "Get the pan hot" },
       { id: "steak", at: 49, photo: "pan-4", name: "Cook the steak" },
       { id: "asparagus", at: 55, photo: "pan-7", name: "Cook the asparagus", heat: .6, how: [
-        "When the steak is out, put the asparagus in the same pan with a pinch of salt. Leave the butter in there.",
+        "When the steak is out, put the asparagus in the same pan with a pinch of salt. Leave the melted butter in there, because it's your sauce.",
         "Roll it around with the tongs every minute, for about 4 minutes. Thick stalks take 6.",
         "It's done when a small knife slides in easily. Turn the stove off.",
       ] },
@@ -76,13 +76,13 @@ const RECIPES = [
       { id: "towel", group: "home", name: "Paper towel" },
       { id: "cloth", group: "home", name: "Tea towel" },
     ],
-    shopSize: [2.5, "Steak this thick"],
+    shopSize: [2.5, "Steak this thick all over"],
 
     video: { url: "https://www.youtube.com/watch?v=AmC9SmCBUj4", name: "Watch Gordon Ramsay do it (2½ min)" },
 
     // Each choice has a name and what it means. cm is its length, which is drawn at real size.
     picks: [
-      { options: [["2 cm thick", "Hold it against the line"], ["2.5 cm thick", "Hold it against the line"], ["3 cm thick", "Hold it against the line"]], usual: 1, cm: [2, 2.5, 3] },
+      { options: [["2 cm thick", "Hold its thickest part against the line"], ["2.5 cm thick", "Hold its thickest part against the line"], ["3 cm thick", "Hold its thickest part against the line"]], usual: 1, cm: [2, 2.5, 3] },
       { options: [["Medium-rare", "Deep pink and juicy in the middle"], ["Medium", "Light pink in the middle"], ["Well done", "Brown all the way through"]], usual: 0 },
       { options: [["Strip of fat", "A white edge along one side"], ["No strip of fat", "No white edge"]], usual: 0 },
       { options: [["Thin asparagus", "About as thick as a pencil"], ["Thick asparagus", "Closer to a finger"]], usual: 0 },
@@ -119,8 +119,8 @@ const RECIPES = [
         id: "boil", photo: "pot-boil", do: "Boil the water", heat: 1,
         how: [
           "Put the pot on the stove with its lid on. Turn the knob for that burner as high as it goes. On a gas stove, push the knob in as you turn it, until the flame lights.",
-          "Wait about 8 minutes. The water is boiling when big bubbles keep bursting all over the top, like this.",
-          "When you look, tilt the lid away from you, because the steam is hot.",
+          "Now there's nothing to do for about 8 minutes. Stay in the kitchen, and start checking after 5.",
+          "It's boiling when big bubbles keep bursting all over the top, like this. Tilt the lid away from you when you look, because the steam is hot.",
         ],
         wrong: [["Only tiny bubbles", "It isn't boiling yet. Put the lid back on and give it a few more minutes."], ["Nothing is happening", "Check that you turned the knob for the right burner. The little picture next to each knob shows which one it is."]],
       },
@@ -139,7 +139,7 @@ const RECIPES = [
         how: [
           "<b>Asparagus:</b> rinse it. Bend one stalk until it snaps, and throw away the tough end. Cut the rest at the same place.",
           "<b>Garlic:</b> pull 2 pieces off the bulb. Press each one under a mug until it cracks, then peel it.",
-          "<b>Butter:</b> 2 slices, 1 cm thick. <b>Lemon:</b> cut in half.",
+          "<b>Butter:</b> 2 slices, 1 cm thick. One is for the mash and one is for the steak. <b>Lemon:</b> cut in half.",
           "<b>By the stove:</b> tongs, a big spoon and a clean plate for the cooked steak. Don't use the one that held it raw.",
         ],
       },
@@ -167,7 +167,7 @@ const RECIPES = [
       {
         id: "mash", photo: "pot-4", do: "Mash them",
         how: [
-          "Add 1 slice of butter. Press down with a masher or a big fork until there are no big lumps.",
+          "Add your first slice of butter. Press down with a masher or a big fork until there are no big lumps.",
           "Stir in the water that you saved, a splash at a time, until it looks like this. Hot milk is even better.",
           "Taste it. Add salt, a pinch at a time, until it tastes really good. Then put the lid on to keep it warm.",
         ],
@@ -186,8 +186,8 @@ const RECIPES = [
           "When the steak goes in, this page runs by itself. It beeps every minute and shows what to do.",
           "If it has a strip of white fat, hold it on that edge for the first minute. Then lay it flat.",
           "At each beep, turn it over with the tongs.",
-          "For the last 2 minutes, add 1 slice of butter and the garlic. Keep spooning the melted butter over it.",
-          "Then it rests on the clean plate while the asparagus cooks in the same pan.",
+          "For the last 2 minutes, add your second slice of butter and the garlic. Keep spooning the melted butter over it.",
+          "Then it rests on the clean plate while the asparagus cooks in that pan.",
         ],
       },
       {
@@ -203,13 +203,14 @@ const RECIPES = [
       },
       {
         run: steakRun, uses: "steak", do: "Steak, then asparagus",
-        wrong: [["Smoking a lot", "Move the pan off the heat for 30 seconds."], ["Grey, not brown", "Turn the knob up a little and press the steak flat."],
+        wrong: [["One end is thicker", "Cut the steak in two. Take the thin end out when it's done, and give the thick end another minute or two."],
+          ["Smoking a lot", "Move the pan off the heat for 30 seconds."], ["Grey, not brown", "Turn the knob up a little and press the steak flat."],
           ["Stuck to the pan", "Wait 20 seconds. It lets go when it has browned."], ["Butter going black", "Move the pan off the heat. Tip the butter out and use a fresh piece."],
           ["Flames in the pan", "Turn the stove off and cover the pan with a lid or the chopping board. Never use water, and don't move the pan. If it keeps burning, leave, close the door and call 000."]],
       },
       {
         id: "plate-mash", photo: "plate-1", do: "Mash first", uses: "mash",
-        how: ["Put a big spoonful of mash on the plate, a bit to one side.", "Press the back of the spoon into it to make a dip. The butter goes in there."],
+        how: ["Put a big spoonful of mash on the plate, a bit to one side.", "Press the back of the spoon into it to make a dip. The melted butter from the pan goes in there at the end."],
       },
       {
         id: "plate-asparagus", photo: "plate-2", do: "Asparagus beside it",
@@ -217,12 +218,20 @@ const RECIPES = [
       },
       {
         id: "plate-steak", photo: "plate-3", do: "Slice the steak", size: [1, "Slice"],
-        how: ["Look for the thin lines running through the meat. Cut across them, not along them, so that it's tender.", "Lean the slices against the mash, with the pink side up."],
-        wrong: [["Too red", "Put the slices back in the hot pan for 20 seconds."]],
+        how: [
+          "Move the steak to the chopping board. If it left some juice on its plate, keep that.",
+          "Look for the thin lines running through the meat. Cut across them, not along them, so that it's tender.",
+          "Is the middle too red? Turn the stove back on and fry those slices for 30 seconds.",
+          "Lean the slices against the mash, with the pink side up.",
+        ],
       },
       {
-        id: "plate-butter", photo: "plate-4", do: "Butter over it all", prompt: "Tap to finish",
-        how: ["Tip the juices from the steak's plate into the pan, and stir them into the butter.", "Spoon it over the steak and into the dip in the mash. Add a pinch of salt and some pepper, and eat."],
+        id: "plate-butter", photo: "plate-4", do: "Pan butter on top", prompt: "Tap to finish",
+        how: [
+          "The melted butter that's still in the frying pan is your sauce. You don't need any more butter.",
+          "Tip in the juice that the steak left on its plate, and stir. If there isn't any, skip this.",
+          "Spoon it over the steak and into the dip in the mash. Add a pinch of salt and some pepper, and eat.",
+        ],
       },
     ],
 
@@ -235,7 +244,7 @@ const RECIPES = [
       ["Put butter in the mash before the milk.", "That keeps it creamy instead of gluey."],
       ["Pour the pan butter over the plate.", "With the juices from the steak stirred in, that is your sauce."],
     ],
-    amounts: "One 200 to 300 g steak, 1 bunch of asparagus, 2 medium potatoes (300 g), 50 g of butter, 2 garlic cloves, half a lemon, 2 teaspoons of oil, about 50 ml of the potato water or milk, salt and pepper. You also need a frying pan, a pot with a lid, tongs, a sharp knife, a chopping board, a masher or big fork, a big spoon, paper towel and a tea towel.",
+    amounts: "One 200 to 300 g steak, 1 bunch of asparagus, 2 medium potatoes (300 g), 50 g of butter (2 slices), 2 garlic cloves, half a lemon, 2 teaspoons of oil, about 50 ml of the potato water or milk, salt and pepper. You also need a frying pan, a pot with a lid, tongs, a sharp knife, a chopping board, a masher or big fork, a big spoon, paper towel and a tea towel.",
     portions: {
       text: "Cook all of it, then serve half of the steak and mash with all of the asparagus. The rest is tomorrow's lunch.",
       rows: [["Full plate", "70 g", "10 g", "1,100"], ["Half plate", "35 g", "6 g", "600"]],
