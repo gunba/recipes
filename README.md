@@ -4,47 +4,72 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 
 **https://gunba.github.io/recipes/**
 
+- [Steak, asparagus and mash](https://gunba.github.io/recipes/#steak)
+- [Salmon, green beans and potatoes](https://gunba.github.io/recipes/#salmon)
+
 ## The design
 
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
-- **The stove runs by itself.** One tap starts it as the steak goes in. The photo flips when the steak should, with a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **The time at the pan runs by itself.** One tap starts it as the steak goes in. The photo flips when the steak should, with a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **It works with what the shop had.** The cook says what they bought: one or two pieces, how thick, with or without fat or skin. The steps and times follow.
 - **Lengths are drawn at real size**, so that you can hold a steak or a chunk of potato against the screen.
 - **Nothing is assumed.** The words say what to do with your hands, how long it takes, how to tell that it has worked, and what to do if it hasn't. A cooking word is only used if the page also explains it.
-- **The stove's knob is drawn**, because "medium heat" means nothing the first time. It turns on the screen when yours should turn.
+- **The dials are drawn as they look on the cookers**, turned to the right setting, because "medium heat" means nothing the first time.
+
+## The electric pot and pan
+
+The recipes are written for two electric cookers that stand on the bench, and not for a stove. `COOKERS` at the top of `recipes.js` holds the marks on their dials, and the lines under it say which setting each kind of cooking uses.
+
+| [Sunbeam SKM4000DF](https://www.sunbeam.com.au/media/pdf_files/SKM4000DF_Sunbeam-DiamondForce-Skillet-User-Guide.pdf) pan, 25 cm | Temperature | Used for |
+| --- | --- | --- |
+| MAX | 190 to 210°C | Heating the pan, browning |
+| Between MED and MAX | 150 to 175°C | Butter, asparagus, salmon |
+| MED | 120 to 140°C | Only when it smokes |
+
+| [Sunbeam DF4500A](https://www.manualslib.com/manual/715533/Sunbeam-Df4500.html) pot, 5 litres | Temperature | Used for |
+| --- | --- | --- |
+| 6 | 160°C | Boiling water with the lid on |
+| 3 | 125°C | Gentle bubbles |
+
+From their manuals: the pan needs several minutes to reach an even heat, and it can't be moved while it's hot. Metal scratches it, so checks with a knife or fork happen on a plate. The pot has a wire basket that hooks on its rim, so nobody has to pour out boiling water.
 
 ## How it works
 
 - `recipes.js` holds the recipes, `index.html` draws them, and `img/` holds the photos (`NAME.webp`, with `NAME-s.webp` for small ones). There is no build step.
 - Pushing to `main` publishes the site through GitHub Pages, usually within a couple of minutes.
-- The browser remembers the shopping list and the dinner being cooked. Ticks on fresh food clear themselves after two days.
+- An address is `#recipe/page`, such as `#salmon/shop`. A page is `cook`, `shop`, `words` or a part of the hour.
+- The browser remembers the recipe, the choices, the shopping list and the dinner being cooked. Ticks on fresh food clear themselves after two days.
 - The screen stays on while cooking. Timers only ring while the page is open.
 
 ## Adding a recipe
 
-Add an entry to `RECIPES` in `recipes.js`. The page shows the first one, so showing a second one needs a way to choose.
+Add an entry to `RECIPES` in `recipes.js`.
 
 | Field | What it holds |
 | --- | --- |
-| `title`, `photo`, `minutes` | The front page. `photo` is the finished plate |
-| `clock` | The parts of the hour: `id`, `at` (the minute), `photo` and `name`. A part is explained by the frames listed in `frames`, or the frame with the same `id`, or its own `how`. The last one is the finished plate |
-| `items` | `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying. Reuse the same `id` for the same food |
-| `shopSize`, `size` | A length in centimetres and its name, drawn at real size |
-| `picks` | Choices that change the time at the stove. Each option is a name and what it means. `cm` gives the lengths to draw |
-| `frames` | The photos to match, in order. An `id` lets `clock` refer to one |
+| `name`, `title`, `photo` | The front page. `photo` is the finished plate |
+| `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
+| `plan` | A function that takes the choices, by `id`, and returns `{minutes, clock, frames}`. An option arrives as its number, and a thickness in centimetres. The number of frames must not depend on the choices |
+| `items` | `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, and `or` says what to get if the shop doesn't have it. Reuse the same `id` for the same food |
+| `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
 | `flavour`, `amounts`, `portions`, `notes`, `video` | The page in words |
 
-A frame has a `photo`, `do` (a few big words) and `how` (the steps, up to five short ones, so that they fit under the photo on a small phone). The same steps appear on the front page and on the page in words. It can also have:
+In the plan, `minutes` is the time until eating. `clock` lists the parts of the hour: `id`, `at` (the minute), `photo` and `name`. A part is explained by the frames listed in `frames`, or the frame with the same `id`, or its own `how`. The last one is the finished plate. Photos on the clock need at least 4.3 minutes between them.
 
-- `heat`: where the stove's knob points, from 0 to 1. The names for each setting are in `KNOB` in `index.html`.
+`frames` are the photos to match, in order. A frame has a `photo`, `do` (a few big words) and `how` (the steps, up to five short ones, so that they fit under the photo on a small phone). The same steps appear on the front page and on the page in words. It can also have:
+
+- `heat`: which cooker, and the setting on its dial. 0 is off at the wall.
+- `choices`: the ids of the choices to ask for here.
+- `size`: a length in centimetres and its name, drawn at real size.
 - `labels`: text placed on the photo, as percentages across and down. Small photos hide it.
 - `more`: a sentence under the big words, for frames without steps.
 - `wrong`: what it might look like instead, and the fix.
-- `onArrive`, `onLeave`: a timer that starts in the corner. `rings: true` makes it ring.
-- `waits`: the id of a timer to wait for. The frame is skipped when that timer has finished.
+- `onArrive`, `onLeave`: a timer that starts in the corner. With `rings: true` it rings when it ends, and a tap on it leads to the frame that uses it.
+- `waits`: the id of a timer to wait for. It rings when the timer ends, and the frame is skipped if that has already happened.
 - `uses`: the id of a timer that this frame takes out of the corner.
-- `run`: a function that takes the choices and returns the cues for the time at the stove. A cue has `at` (seconds), `photo`, `do`, `more` and `heat`. `again` is the photo to show instead when the cook asks for another minute.
+- `run`: the time at the pan, made with `timeline`. A cue has `photo`, `do`, `more` and `heat`. `again` is the photo and heat to show instead when the cook asks for another minute.
 
 Wording that has confused a first-time cook, and what to write instead:
 
@@ -54,19 +79,33 @@ Wording that has confused a first-time cook, and what to write instead:
 - Measure and check meat at its thickest part, and say what to do when one end is thicker.
 - Put the fix for undercooked meat in the steps, not only behind "Looks wrong?".
 - On a step that is only waiting, say that there is nothing to do.
+- Name the setting on the cook's own dial. "Three-quarters up" is a different heat on every cooker.
 
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges.
 
-## Where the steak method comes from
+## Where the methods come from
+
+Steak
 
 - Salting: [Serious Eats](https://www.seriouseats.com/steak-salting-tip-11981781)
 - Flipping often: [Serious Eats](https://www.seriouseats.com/steak-flipping-cooking-technique-12020033) and [Gordon Ramsay's video](https://www.youtube.com/watch?v=AmC9SmCBUj4)
 - Basting with butter: [Serious Eats](https://www.seriouseats.com/how-to-butter-baste-steaks-chops-fish)
-- Minutes in the pan: the middle of the ranges from [Cost Cut Meats](https://costcutmeats.com.au/blogs/cooking-guides/how-to-cook-porterhouse-steak), [Carnivore Society](https://www.carnivoresociety.com.au/blogs/premium-cuts-and-cooking-guides/how-to-cook-porterhouse-steak) and [Good Food](https://www.bbcgoodfood.com/howto/guide/how-cook-perfect-steak)
+- Minutes in the pan: [Mäkidal's table](https://makidal.com.au/learn/how-to-cook-the-perfect-steak) is for a pan at 220°C. The times here are longer, worked out with a heat model that matches that table, for a pan at about 200°C that is turned down at the end. They haven't been checked with a thermometer.
 - Butter before milk in the mash: [Serious Eats](https://www.seriouseats.com/mash-made-in-heaven-tips-for-making-better-mashed-potatoes)
 - Potatoes that mash well: [The Good Carb](https://thegoodcarb.com.au/potato-types)
 - Pink steak and food safety: [healthdirect](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/food-safety)
+
+Salmon
+
+- The method, and 5 to 6 minutes on the skin in a pan at about 175°C: [Jessica Gavin's video](https://www.youtube.com/watch?v=522BBAsijU0&t=393s) and [Serious Eats](https://www.seriouseats.com/crispy-pan-seared-salmon-fillets-recipe). The times here are a minute or two longer, so that the fish is cooked through.
+- When to flip, and times by thickness: [BergHOFF](https://www.berghoff.se/en/blogs/news/how-to-pan-fry-salmon)
+- When fish is safe to eat: [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures)
+- Small potatoes: [taste.com.au](https://www.taste.com.au/healthy/articles/chat-potatoes-2/bxr6vu7m)
+
+Both
+
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
+- Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
 - Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers)
 - Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd)
 
