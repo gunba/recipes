@@ -100,6 +100,7 @@ Salmon
 - The method, and 5 to 6 minutes on the skin in a pan at about 175°C: [Jessica Gavin's video](https://www.youtube.com/watch?v=522BBAsijU0&t=393s) and [Serious Eats](https://www.seriouseats.com/crispy-pan-seared-salmon-fillets-recipe). The times here are a minute or two longer, so that the fish is cooked through.
 - When to flip, and times by thickness: [BergHOFF](https://www.berghoff.se/en/blogs/news/how-to-pan-fry-salmon)
 - When fish is safe to eat: [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures)
+- How much lemon goes in the butter: [The Kitchn](https://www.thekitchn.com/pan-seared-salmon-22947824) and [RecipeTin Eats](https://www.recipetineats.com/garlic-butter-salmon-recipe)
 - Small potatoes: [taste.com.au](https://www.taste.com.au/healthy/articles/chat-potatoes-2/bxr6vu7m)
 
 Both

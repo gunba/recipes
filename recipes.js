@@ -357,7 +357,7 @@ function salmonPlan(c) {
         how: [
           `Take ${it} out of the packet and put ${it} on a plate.`,
           `Press ${it} dry with paper towel${crisp ? ", the skin most of all. Dry skin goes crisp, and wet skin" : " on every side. Wet fish"} sticks to the pan.`,
-          `Sprinkle a big pinch of salt over ${both ? "each one" : "it"}. Then wash your hands with soap.`,
+          "Sprinkle salt over both sides: 1 big pinch for every 100 g. The weight is on the packet. Then wash your hands with soap.",
         ],
       },
       {
@@ -397,9 +397,9 @@ function salmonPlan(c) {
       {
         id: "plate-sauce", photo: plates[2], do: "Lemon butter on top", prompt: "Tap to finish",
         how: [
-          "Squeeze the lemon half into the butter that's left in the pan, and stir. Catch the pips in your other hand.",
-          `Spoon the lemon butter ${mash ? "into the dip in the mash, over the asparagus" : "over the potatoes and asparagus"}, and around the salmon. You don't need any more butter.`,
-          "Add a pinch of salt and some pepper." + (crisp ? " The skin is good to eat, but you can peel it off." : ""),
+          "Squeeze about a teaspoon of lemon into the butter that's left in the pan, and stir. Catch the pips in your other hand.",
+          `Spoon it over the salmon and asparagus, and ${mash ? "into the dip in the mash" : "over the potatoes"}. You don't need any more butter.`,
+          `Add some pepper, then taste the salmon. If it's bland, add a pinch of salt and more lemon.${crisp ? " You can eat the skin, or peel it off." : ""}`,
           "Check that the pan is off at the wall, and eat.",
         ],
       },
@@ -510,9 +510,10 @@ const RECIPES = [
     // Only on the page in words
     flavour: [
       ["Dry it really well.", "Wet fish sticks to the pan and steams. Dry skin goes as crisp as a chip."],
+      ["Salt it by weight.", "Use 1 big pinch for every 100 g, the same as for a steak. Fish without enough salt tastes plain."],
       ["Cook it mostly on its skin.", "The skin takes the heat, so the fish above it stays juicy."],
       ["Don't move it.", "It lets go of the pan by itself when the skin is crisp."],
-      ["Make the sauce in the same pan.", "The butter picks up the garlic and the brown bits. The lemon goes in when the pan is off."],
+      ["Make the sauce in the same pan.", "The butter picks up the garlic and the brown bits. Start with a teaspoon of lemon, because too much hides the rest."],
       ["Make a dip in the mash, or crack the potatoes open.", "Then they soak up the lemon butter."],
     ],
     amounts: `125 to 300 g of salmon in 1 or 2 pieces, 1 bunch of asparagus, the mash left over from the steak or about 7 small potatoes (250 g), 1 slice of butter (25 g), 2 garlic cloves, half a lemon, 2 teaspoons of oil, salt and pepper. You also need ${TOOLS}, and a plastic egg flip.`,
