@@ -272,7 +272,7 @@ const salmonRun = ({ count, thick, skin, potatoes, stalks }) => timeline(SEAR, a
     more: `Slide the egg flip underneath and turn ${it} over gently. If ${both ? "they stick" : "it sticks"}, wait 30 seconds and try again.` });
   add(40, { photo: "plate-fish-done", again: { photo: "pan-fish-3", heat: FRY }, do: "Salmon out. Is it done?",
     more: `Put it on your dinner plate${crisp ? ", skin up" : ""}. Twist a fork in the thickest part. It should come apart and be pale all through. If not, put it back and press +1 min.` });
-  addAsparagus(add, stalks, "wooden spoon", { do: "Butter in, then asparagus", more: "Put the butter and garlic in the same pan. When the butter has melted, add the asparagus and a pinch of salt." },
+  addAsparagus(add, stalks, "wooden spoon", { do: "Butter and garlic in, then asparagus", more: "Put the butter and both pieces of garlic in the same pan. When the butter has melted, add the asparagus and a pinch of salt." },
     potatoes === MASH ? { do: "Roll it. Heat the mash", more: "Roll the asparagus around with the wooden spoon. Then put the mash in the microwave for 2 minutes." } : {});
 });
 

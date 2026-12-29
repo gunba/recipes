@@ -79,6 +79,7 @@ Wording that has confused a first-time cook, and what to write instead:
 - Measure and check meat at its thickest part, and say what to do when one end is thicker.
 - Put the fix for undercooked meat in the steps, not only behind "Looks wrong?".
 - On a step that is only waiting, say that there is nothing to do.
+- Put everything that goes in the pan in the big words. Garlic that was only in the small text got missed.
 - Name the setting on the cook's own dial. "Three-quarters up" is a different heat on every cooker.
 
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges.
