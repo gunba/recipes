@@ -269,7 +269,7 @@ const chosen = r => Object.fromEntries(r.choices.map(choice => {
 const planFor = r => r.plan(chosen(r));
 
 // The dinner being cooked: {recipe, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
-// frames is how many its plan had at the start, because a changed recipe can't be carried on from the same place.
+// frames is how many its plan has, because a dinner can't be carried on if the recipe was changed since.
 // run is the time at the pan: {cues, seconds, startedAt, pausedAt, heard}.
 let cook = load("cooking", null);
 let dish = cook && find(cook.recipe) && planFor(find(cook.recipe)); // the plan of that dinner
@@ -327,6 +327,7 @@ function start({ id, minutes, photo, rings }) {
 // Works out the plan from the choices, and fetches its photos now, so that nothing at the pan waits for the network.
 function prepare() {
   dish = planFor(find(cook.recipe));
+  cook.frames = dish.frames.length;
   const cues = dish.frames.flatMap(frame => frame.run?.cues ?? []);
   for (const photo of new Set([...dish.frames, ...cues, ...cues.map(cue => cue.again ?? {})].map(shown => shown.photo))) {
     if (photo) new Image().src = "img/" + photo + ".webp";
@@ -335,7 +336,6 @@ function prepare() {
 function begin() {
   cook = { recipe: recipe.id, frame: 0, timers: {} };
   prepare();
-  cook.frames = dish.frames.length;
   keep();
 }
 let movedAt = 0;
@@ -505,8 +505,8 @@ function homePage(plan, part) {
   const eat = new Date(Date.now() + plan.minutes * 60e3).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
   const caption = !cook ? `Start now, eat at <b>${eat}</b>` : cook.recipe === recipe.id ? "You're part way through" : `${find(cook.recipe).name} is part way through`;
   $("#app").innerHTML = `<main class="page home">
-    <div><nav class="tabs">${RECIPES.map(r => `<button class="sign" data-act="show" data-id="${r.id}" aria-pressed="${r === recipe}"><img src="${small(r.photo)}" alt="">${r.name}</button>`).join("")}</nav>
-      <h1 class="sign">${recipe.title}</h1></div>
+    <div><nav class="tabs">${RECIPES.map(r => `<button class="sign" data-act="show" data-id="${r.id}" aria-pressed="${r === recipe}"><img src="${small(planFor(r).clock.at(-1).photo)}" alt="">${r.name}</button>`).join("")}</nav>
+      <h1 class="sign">${plan.title}</h1></div>
     ${dial}
     <div><p class="caption sign">${caption}</p><p class="hint">Tap a photo to see how to do it</p></div>
     <div><div class="pair"><button class="sign" data-act="open" data-page="shop">Shop</button><button class="main sign" data-act="cook">${cook ? "Carry on" : "Cook"}</button></div>
@@ -518,7 +518,7 @@ function shopPage() {
   const buy = recipe.items.filter(item => item.photo), count = buy.filter(item => !isTicked(item)).length;
   const press = item => `data-act="tick" data-item="${item.id}" aria-pressed="${isTicked(item)}"`;
   $("#app").innerHTML = `<main class="page shop">
-    <header><div><p class="sign">${recipe.title}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
+    <header><div><p class="sign">${planFor(recipe).title}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
     <div class="goods">${buy.map(item => `<button ${press(item)}><div class="disc"><div class="food">${picture(item.photo)}</div>${rim()}</div><span class="sign">${item.name}</span><span class="muted">${item.buy}</span></button>`).join("")}</div>
     <h2 class="sign">If they don't have it</h2>
     ${list(buy.filter(item => item.or).map(item => [item.name + ":", item.or]))}
@@ -534,7 +534,7 @@ function wordsPage(plan) {
   });
   $("#app").innerHTML = `<main class="page text">
     <button data-act="close">‹ Back</button>
-    <h1 class="sign">${recipe.title}</h1>
+    <h1 class="sign">${plan.title}</h1>
     <p><b>For one.</b> ${recipe.amounts}</p>
     <h2 class="sign">What makes it taste amazing</h2>
     <ol>${recipe.flavour.map(([what, why]) => `<li><b>${what}</b> ${why}</li>`).join("")}</ol>
@@ -576,7 +576,7 @@ function route() {
   if ($("#sheet").open) $("#sheet").close();
   shown = null;
   if (!page) opened = false;
-  document.title = recipe.title;
+  document.title = plan.title;
   if (page === "cook" && cook?.recipe !== recipe.id) begin();
   const show = () => {
     if (page === "cook") draw("enter");
@@ -623,6 +623,7 @@ const actions = {
     choices[recipe.id] = now;
     save("choices", choices);
     prepare();
+    keep();
     draw();
   },
   // A timer in the corner that has rung leads to the picture that needs it.
