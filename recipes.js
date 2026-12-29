@@ -284,9 +284,9 @@ const salmonRun = ({ count, thick, skin, greens }) => timeline(SEAR, add => {
 });
 
 function salmonPlan(c) {
-  const both = c.count === 1, it = both ? "them" : "it", crisp = c.skin === 0, small = c.potatoes === 0, beans = c.greens === BEANS, pot = small ? "basket-small" : "basket";
+  const both = c.count === 1, it = both ? "them" : "it", crisp = c.skin === 0, small = c.potatoes === 0, beans = c.greens === BEANS, pot = small ? "basket-small" : "basket-white";
   const photos = beans ? { board: "board-beans", soft: "basket-small-drain", bowl: "bowl-beans", greens: "plate-fish-3", done: "plate-fish-4" }
-    : { board: "board-asparagus", soft: small ? "basket-small-soft" : "basket-drain", bowl: small ? "bowl-small" : "bowl-chunks", greens: "plate-fish-5", done: "plate-fish-6" };
+    : { board: "board-asparagus", soft: small ? "basket-small-soft" : "basket-white-drain", bowl: small ? "bowl-small" : "bowl-white", greens: "plate-fish-5", done: "plate-fish-6" };
   const [before, after] = SALMON_MINUTES[c.thick][c.skin], boiling = (small ? 16 : 15) - (beans ? 4 : 0);
   const out = (beans ? 44 : 43) + before + after, plate = beans ? out : out + [5, 7][c.greens];
   return {
@@ -316,7 +316,7 @@ function salmonPlan(c) {
         id: "pot", photo: pot + "-1", do: "Potatoes in the pot",
         how: [
           small ? "Wash about 7 small potatoes under the tap. Leave the skin on. Cut any that are bigger than a golf ball in half."
-            : "Wash 2 potatoes. Leave the skin on. Cut them in half, lay the flat side down, and cut chunks about 3 cm wide. Keep the fingertips of your other hand tucked in.",
+            : "Wash 2 potatoes, or 3 if they're small. Leave the skin on. Cut them in half, lay the flat side down, and cut chunks about 3 cm wide. Keep the fingertips of your other hand tucked in.",
           BASKET, COVER + " " + SALT_WATER,
         ],
       },
