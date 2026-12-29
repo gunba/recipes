@@ -19,6 +19,8 @@
     min-height: 52px; padding: 10px 18px; cursor: pointer; text-decoration: none; display: inline-grid; place-items: center; text-align: center; touch-action: manipulation; }
   .main { background: var(--time); border-color: var(--time); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--time); outline-offset: 3px; }
+  .thumb { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .sign { font-family: Sign, "Arial Narrow", sans-serif; font-weight: 700; line-height: .94; letter-spacing: -.004em; text-wrap: balance; }
   .muted { color: var(--muted); }
 
@@ -55,15 +57,22 @@
   /* Front page: the hour as a clock face */
   .page { width: min(100%, 620px); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom)); }
   .home { min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-  .home h1 { font-size: clamp(1.9rem, 9.3vw, 3.6rem); margin-top: 12px; }
+  .home h1 { font-size: clamp(1.7rem, 8.1vw, 2.5rem); line-height: 1.15; margin-top: 10px; }
+  /* A word in the title that can be swapped for another part */
+  .home h1 button { display: inline; min-height: 0; padding: 0; font: inherit; line-height: 1; color: var(--time); background: none; border: 0; border-bottom: 2px dashed #ffcf4a99; border-radius: 0; }
+  .home h1 span { white-space: nowrap; }
+  .home h1 .add { font-size: .62em; margin-left: .3em; padding: .1em .55em .16em; vertical-align: .16em; border: 2px dashed #ffcf4a99; border-radius: 99px; }
   .tabs { display: flex; gap: 8px; margin: 0 -18px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+  @media (pointer: fine) { .tabs { flex-wrap: wrap; } }
   .tabs button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 3px 18px 3px 4px; font-size: 1.6rem; color: var(--muted); }
   .tabs button[aria-pressed=true] { border-color: var(--time); color: var(--text); }
-  .tabs img { width: 42px; border-radius: 50%; }
+  .tabs .thumb { width: 42px; }
+  .room { position: relative; flex: 1; min-height: 270px; }
+  .room .dial { position: absolute; inset: 0; margin: auto; width: auto; max-width: 100%; max-height: 100%; }
   .dial { position: relative; flex: none; width: min(100%, 55dvh); aspect-ratio: 1; margin: 0 auto; view-transition-name: dial; }
   .dial .face { position: absolute; inset: 0; }
   .dial button { position: absolute; padding: 0; min-height: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); aspect-ratio: 1; }
-  .dial button img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .dial button .thumb { width: 100%; }
   .dial .spot { width: 18%; box-shadow: 0 0 0 1.5px #ffffff3d, 0 0 0 5px var(--bg); }
   .dial .spot[aria-pressed=true] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--time); }
   .dial .spot b { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); background: var(--bg); border-radius: 9px; padding: 0 6px; font-size: 1.12rem; line-height: 1.25; color: var(--time); }
@@ -79,7 +88,7 @@
   .part section { display: flow-root; }
   .part section + section { margin-top: 26px; }
   .part h2 { display: flex; align-items: center; gap: 12px; font-size: 1.8rem; margin-bottom: 10px; }
-  .part h2 img { width: 62px; border-radius: 50%; }
+  .part h2 .thumb { width: 62px; }
   .part .knob { float: right; flex-direction: column; gap: 4px; width: 104px; margin: 0 0 6px 14px; text-align: center; }
   .part .knob svg { width: 92px; }
   .part .size { float: right; margin: 0 -18px 6px 14px; }
@@ -99,7 +108,7 @@
   /* Shopping: tap a picture when it is in the basket */
   .shop header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
   .shop h1 { font-size: 3.6rem; margin-bottom: 6px; white-space: nowrap; }
-  .shop header .sign { text-wrap: nowrap; }
+  .shop header > div:first-child { flex: 1; min-width: 0; }
   .shop header .size span { max-width: 7.5rem; }
   .goods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
   .goods .muted { font-size: .86rem; }
@@ -109,7 +118,14 @@
   .goods [aria-pressed=true] .food img { filter: brightness(.35) saturate(.4); }
   .goods [aria-pressed=true] .rim circle { stroke: var(--ready); }
   .goods [aria-pressed=true] .disc::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; font-weight: 800; color: var(--ready); }
+  .options [aria-pressed=true] .food img { filter: none; }
+  .options [aria-pressed=true] .rim circle { stroke: var(--time); }
+  .options [aria-pressed=true] .disc::after { content: none; }
+  .options { grid-template-columns: repeat(4, 1fr); margin-top: 16px; }
+  .options .sign { font-size: 1.32rem; line-height: 1.1; margin-top: 7px; }
   .shop h2 { margin: 18px 0 8px; font-size: 1.7rem; }
+  .swaps { margin-bottom: 14px; }
+  .swaps .cupboard { margin: 7px 0 0; }
   .cupboard { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
   .cupboard button { min-height: 42px; padding: 5px 13px; font-size: .97rem; font-weight: 600; }
   .cupboard [aria-pressed=true] { color: var(--ready); border-color: var(--ready); }
@@ -122,6 +138,11 @@
   /* Cooking: one picture to match, filling the screen. The whole screen is the button. */
   .stage { position: fixed; inset: 0; z-index: 1; display: grid; grid-template-rows: auto auto minmax(150px, 1fr) minmax(0, auto) auto; gap: 10px; background: var(--bg); overflow: hidden;
     padding: max(10px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; }
+  .tight { grid-template-rows: auto auto minmax(120px, 1fr) minmax(0, auto) auto; gap: 7px; }
+  .tight .words .how { margin-top: 6px; }
+  .tight .words .how li + li { margin-top: 5px; }
+  .tight .picks { gap: 5px 12px; margin-top: 7px; }
+  .tight .picks button { min-height: 40px; }
   .bar { display: flex; gap: 4px; height: 4px; }
   .bar span { flex: 1; border-radius: 4px; background: #ffffff2b; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--text); width: 0; }
@@ -163,6 +184,8 @@
   .foot p:first-child { text-align: center; }
   .run .foot button { flex: 1; padding: 6px; min-height: 60px; }
   dialog { margin: auto auto 0; width: min(100%, 620px); max-width: none; border: 0; border-radius: 26px 26px 0 0; background: var(--raised); color: var(--text); padding: 26px 20px max(26px, env(safe-area-inset-bottom)); }
+  dialog { max-height: 88dvh; }
+  dialog h2 { font-size: 2.1rem; }
   dialog::backdrop { background: rgb(0 0 0 / .72); }
   dialog dt { font-size: 1.9rem; color: var(--time); margin-top: 18px; }
   dialog dt:first-child { margin-top: 0; }
@@ -258,21 +281,36 @@ const save = (key, value) => {
 
 const FRESH_TICK_LASTS = 48 * 3600e3, FORGOTTEN_AFTER = 3 * 3600e3;
 const have = load("got", {});         // item id -> when it was ticked
-const choices = load("choices", {});  // recipe id -> choice id -> the number of the option, or a thickness in cm
+const choices = load("choices", {});  // recipe id -> what was picked: a part's id for each slot, and the number of an option or a thickness in cm for each choice
 
 const find = id => RECIPES.find(r => r.id === id);
 const isValid = (choice, value) => choice.cm ? choice.cm.includes(value) : choice.options[value] !== undefined;
-const chosen = r => Object.fromEntries(r.choices.map(choice => {
-  const value = choices[r.id]?.[choice.id];
-  return [choice.id, isValid(choice, value) ? value : choice.usual];
-}));
+// Everything that a recipe needs to know, with its usual picks for what wasn't picked. The usual side can depend on the sauce, which comes first.
+function chosen(r, picked = choices[r.id] ?? {}) {
+  const all = {};
+  for (const [slot, options] of Object.entries(r.slots)) {
+    const usual = r.usual[slot];
+    all[slot] = options.includes(picked[slot]) ? picked[slot] : typeof usual === "function" ? usual(all) : usual;
+  }
+  for (const choice of r.choices) all[choice.id] = isValid(choice, picked[choice.id]) ? picked[choice.id] : choice.usual;
+  return all;
+}
 const planFor = r => r.plan(chosen(r)), itemsFor = r => r.items(chosen(r));
+const pick = (r, id, value) => { choices[r.id] = { ...choices[r.id], [id]: value }; save("choices", choices); };
 
-// The dinner being cooked: {recipe, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
+// The name of a dinner, such as "Steak with garlic butter, asparagus & mash". show writes one part, with the comma that comes after it.
+function titleOf(plan, all, show = (part, comma) => part.word + comma) {
+  const [name, ...parts] = plan.title, words = parts.map(part => part.slot ? { slot: part.slot, word: SLOTS[part.slot].from[all[part.slot]].word } : { word: part }).filter(part => part.word);
+  return name + words.map((part, i) => (i === 0 ? " with " : i === words.length - 1 ? " & " : " ") + show(part, i < words.length - 2 ? "," : "")).join("");
+}
+
+// The dinner being cooked: {recipe, choices, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
+// It keeps its own choices, so that parts can be swapped on the front page without changing it.
 // frames is how many its plan has, because a dinner can't be carried on if the recipe was changed since.
 // run is the time at the pan: {cues, seconds, startedAt, pausedAt, heard}.
 let cook = load("cooking", null);
-let dish = cook && find(cook.recipe) && planFor(find(cook.recipe)); // the plan of that dinner
+if (cook) cook.choices = find(cook.recipe) && chosen(find(cook.recipe), cook.choices);
+let dish = cook?.choices && find(cook.recipe).plan(cook.choices); // the plan of that dinner
 if (!dish || cook.frames !== dish.frames.length || Date.now() - cook.seen > FORGOTTEN_AFTER) cook = null;
 const keep = () => { if (cook) cook.seen = Date.now(); save("cooking", cook); };
 
@@ -326,15 +364,15 @@ function start({ id, minutes, photo, rings }) {
 }
 // Works out the plan from the choices, and fetches its photos now, so that nothing at the pan waits for the network.
 function prepare() {
-  dish = planFor(find(cook.recipe));
+  dish = find(cook.recipe).plan(cook.choices);
   cook.frames = dish.frames.length;
   const cues = dish.frames.flatMap(frame => frame.run?.cues ?? []);
-  for (const photo of new Set([...dish.frames, ...cues, ...cues.map(cue => cue.again ?? {})].map(shown => shown.photo))) {
+  for (const photo of new Set([...dish.frames, ...cues, ...cues.map(cue => cue.again ?? {})].flatMap(shown => shown.photo))) {
     if (photo) new Image().src = "img/" + photo + ".webp";
   }
 }
 function begin() {
-  cook = { recipe: recipe.id, frame: 0, timers: {} };
+  cook = { recipe: recipe.id, choices: chosen(recipe), frame: 0, timers: {} };
   prepare();
   keep();
 }
@@ -394,8 +432,9 @@ function tick() {
 
 /* ---------- Drawing ---------- */
 
-const small = name => `img/${name}-s.webp`;
-const picture = (name, cls = "now") => `<img class="${cls}" src="img/${name}.webp" alt="">`;
+const layers = photo => [photo].flat();
+const picture = (photo, cls = "now") => layers(photo).map(name => `<img class="${cls}" src="img/${name}.webp" alt="">`).join("");
+const thumb = (photo, size = "-s") => `<span class="thumb">${layers(photo).map(name => `<img src="img/${name}${size}.webp" alt="">`).join("")}</span>`;
 const rim = timer => `<svg class="rim" viewBox="0 0 100 100" aria-hidden="true"><circle class="rail" cx="50" cy="50" r="48.7"/>${
   timer ? `<circle data-ring="${timer}" cx="50" cy="50" r="48.7" pathLength="1"/>` : ""}</svg>`;
 const size = ([cm, name]) => `<div class="size">${name ? `<span><b>${name}</b><br>${cm} cm<br><span class="muted">real size</span></span>` : ""}<i style="height:calc(var(--cm) * ${cm})"></i></div>`;
@@ -419,7 +458,7 @@ function knob(heat) {
 
 // The choices that a frame asks for. A tap changes one to its next option.
 function choiceRows(ids) {
-  const now = chosen(recipe);
+  const now = cook.choices;
   return `<div class="picks" data-act="stay">${ids.map(id => {
     const choice = recipe.choices.find(c => c.id === id), value = now[id];
     if (!choice.cm) return `<button data-act="pick" data-pick="${id}" data-by="1">${choice.options[value][0]} ⇄</button><span>${choice.options[value][1]}</span>`;
@@ -436,8 +475,8 @@ function draw(effect = "", cueing) {
   const previous = dish.frames[dish.frames.slice(0, cook.frame).findLastIndex(f => !f.waits)];
   const others = Object.entries(cook.timers).filter(([id]) => id !== frame.waits);
   const segments = run ? run.cues.map((_, c) => [c < i, c === i]) : parts.map((_, p) => [p <= done, false]);
-  const measured = recipe.choices.find(choice => choice.cm && now.choices?.includes(choice.id)), length = now.size ?? (measured && [chosen(recipe)[measured.id]]);
-  const before = shown && shown !== now.photo ? shown : "";
+  const measured = recipe.choices.find(choice => choice.cm && now.choices?.includes(choice.id)), length = now.size ?? (measured && [cook.choices[measured.id]]);
+  const before = shown && String(shown) !== String(now.photo) ? shown : "";
   shown = now.photo;
   $("#app").innerHTML = `<main class="stage ${run ? "run" : ""} ${cueing ? "cue" : ""}" data-act="next">
     <div class="bar">${segments.map(([past, live]) => `<span class="${past ? "past" : ""}"><i ${live ? "data-live" : ""}></i></span>`).join("")}</div>
@@ -446,20 +485,22 @@ function draw(effect = "", cueing) {
       ${run ? '<p class="sign togo"><span data-digits="all"></span> to go</p>' : ""}
       ${knob(now.heat)}
       <div class="others">${others.map(([id, t]) => `<button class="disc ${t.told && t.rings ? "over" : ""}" data-act="look" data-id="${id}" aria-label="${id}">
-        <div class="food"><img src="${small(t.photo)}" alt=""></div>${rim(id)}<b class="sign" data-minutes="${id}"></b></button>`).join("")}</div>
+        <div class="food">${thumb(t.photo)}</div>${rim(id)}<b class="sign" data-minutes="${id}"></b></button>`).join("")}</div>
     </div>
     <div class="window"><div class="disc big ${effect}"><div class="food">${effect !== "enter" && before ? picture(before, "old") : ""}${picture(now.photo)}</div>${rim(timer)}
       ${(now.labels ?? []).map(([x, y, text]) => `<span class="label ${x === 50 ? "wide" : ""}" style="left:${x}%;top:${y}%">${text}</span>`).join("")}</div></div>
     <div class="words"><div aria-live="assertive"><h1 class="sign">${now.do}</h1>
       ${now.more ? `<p>${now.more}</p>` : ""}${now.how ? steps(now.how) : ""}
       ${timer ? `<div class="digits sign" data-digits="${timer}" aria-live="off"></div>` : ""}
-      ${now.video ? `<a class="button" href="${recipe.video.url}" target="_blank" rel="noopener">▶ ${recipe.video.name}</a>` : ""}
+      ${now.video && recipe.video ? `<a class="button" href="${recipe.video.url}" target="_blank" rel="noopener">▶ ${recipe.video.name}</a>` : ""}
       ${now.choices ? choiceRows(now.choices) : ""}</div>
       ${length ? size(length) : ""}</div>
     <div class="foot">${run
       ? `<button data-act="pause">${run.pausedAt ? "Carry on" : "Pause"}</button>${run.pausedAt ? '<button data-act="again">Start again</button>' : '<button data-act="more">+1 min</button>'}<button data-act="wrong">Looks wrong?</button>`
       : (frame.notYet ? `<button data-act="notYet">${frame.notYet.name}</button>` : "") + (frame.wrong ? '<button data-act="wrong">Looks wrong?</button>' : "")
         + `<p>${frame.prompt ?? "Tap when yours looks like this"}</p>`}</div></main>`;
+  const words = $(".words");
+  if (words.scrollHeight > words.clientHeight + 2) $(".stage").classList.add("tight"); // the words need more room, so the photo and the gaps give some up
   paint();
 }
 
@@ -484,69 +525,94 @@ function paint() {
 // The front page. With a part of the hour picked, it explains how to do that part.
 function homePage(plan, part) {
   const last = plan.clock.at(-1); // the finished plate, which sits in the middle
-  const spots = plan.clock.slice(0, -1).map(p => {
-    const angle = Math.min(p.at, 55.5) / 60 * 2 * Math.PI; // a thick steak runs past the hour, where the photo would cover the first one
+  const hour = Math.max(60, ...plan.clock.slice(0, -1).map(p => p.at + 5)); // the face holds more minutes if a dinner takes longer
+  const spots = plan.clock.slice(0, -1).map((p, i) => {
+    const angle = p.at / hour * 2 * Math.PI;
     return `<button class="spot" data-act="part" data-part="${p.id}" aria-pressed="${p === part}" aria-label="${p.at} minutes: ${p.name}" style="left:${50 + 41 * Math.sin(angle)}%;top:${50 - 41 * Math.cos(angle)}%">
-      <img src="${small(p.photo)}" alt=""><b class="sign">${p.at || "Start"}</b></button>`;
+      ${thumb(p.photo)}<b class="sign">${i ? p.at : "Start"}</b></button>`;
   }).join("");
-  const marks = Array.from({ length: 60 }, (_, m) => `<line x1="50" y1="${m % 5 ? 1.2 : .4}" x2="50" y2="${m % 5 ? 2.2 : 3}" transform="rotate(${m * 6} 50 50)" stroke="${m % 5 ? "#5b5146" : "#c0b4a3"}" stroke-width="${m % 5 ? .35 : .6}"/>`).join("");
+  const marks = Array.from({ length: hour }, (_, m) => `<line x1="50" y1="${m % 5 ? 1.2 : .4}" x2="50" y2="${m % 5 ? 2.2 : 3}" transform="rotate(${m * 360 / hour} 50 50)" stroke="${m % 5 ? "#5b5146" : "#c0b4a3"}" stroke-width="${m % 5 ? .35 : .6}"/>`).join("");
   const dial = `<div class="dial"><svg class="face" viewBox="0 0 100 100" aria-hidden="true">${marks}</svg>${spots}
-      <button class="centre" data-act="part" data-part="${(part ?? last).id}" aria-label="${part ? "Close" : last.name}"><img src="img/${(part ?? last).photo}.webp" alt=""></button></div>`;
+      <button class="centre" data-act="part" data-part="${(part ?? last).id}" aria-label="${part ? "Close" : last.name}">${thumb((part ?? last).photo, "")}</button></div>`;
   if (part) {
     const frames = part.how ? [part] : (part.frames ?? [part.id]).map(id => plan.frames.find(f => f.id === id));
     const next = plan.clock[plan.clock.indexOf(part) + 1], title = `<p class="caption sign"><b>${part.at ? part.at + " min" : "Start"}</b> ${part.name}</p>`;
     $("#app").innerHTML = `<main class="page home picked">${dial}
       <div class="part">${frames.length > 1 ? title : ""}${frames.map(f => `<section>${knob(f.heat)}${f.size ? size(f.size) : ""}
-        ${frames.length > 1 ? `<h2 class="sign"><img src="${small(f.photo)}" alt="">${f.do}</h2>` : title}${steps(f.how)}${list(f.wrong, "?")}</section>`).join("")}</div>
+        ${frames.length > 1 ? `<h2 class="sign">${thumb(f.photo)}${f.do}</h2>` : title}${steps(f.how)}${list(f.wrong, "?")}</section>`).join("")}</div>
       <div class="pair ends"><button class="sign" data-act="close">Close</button>${next
         ? `<button class="main sign" data-act="part" data-part="${next.id}">Next</button>` : '<button class="main sign" data-act="cook">Cook</button>'}</div></main>`;
     return;
   }
   const eat = new Date(Date.now() + plan.minutes * 60e3).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
-  const caption = !cook ? `Start now, eat at <b>${eat}</b>` : cook.recipe === recipe.id ? "You're part way through" : `${find(cook.recipe).name} is part way through`;
+  const all = chosen(recipe), same = cook && cook.recipe === recipe.id && Object.entries(all).every(([id, value]) => cook.choices[id] === value);
+  const caption = !cook ? `Start now, eat at <b>${eat}</b>` : same ? "You're part way through" : `Your ${find(cook.recipe).name.toLowerCase()} dinner is part way through`;
+  const title = titleOf(plan, all, ({ slot, word }, comma) => slot ? `<span><button data-act="swap" data-slot="${slot}" aria-label="Swap the ${word}">${word}</button>${comma}</span>` : word + comma)
+    + plan.title.filter(part => part.slot && !SLOTS[part.slot].from[all[part.slot]].word).map(({ slot }) => ` <button class="add" data-act="swap" data-slot="${slot}">+ ${SLOTS[slot].add}</button>`).join("");
   $("#app").innerHTML = `<main class="page home">
-    <div><nav class="tabs">${RECIPES.map(r => `<button class="sign" data-act="show" data-id="${r.id}" aria-pressed="${r === recipe}"><img src="${small(planFor(r).clock.at(-1).photo)}" alt="">${r.name}</button>`).join("")}</nav>
-      <h1 class="sign">${plan.title}</h1></div>
-    ${dial}
-    <div><p class="caption sign">${caption}</p><p class="hint">Tap a photo to see how to do it</p></div>
+    <div><nav class="tabs">${RECIPES.map(r => `<button class="sign" data-act="show" data-id="${r.id}" aria-pressed="${r === recipe}">${thumb(planFor(r).clock.at(-1).photo)}${r.name}</button>`).join("")}</nav>
+      <h1 class="sign">${title}</h1></div>
+    <div class="room">${dial}</div>
+    <div><p class="caption sign">${caption}</p><p class="hint">Swap a yellow word. Tap a photo to see how.</p></div>
     <div><div class="pair"><button class="sign" data-act="open" data-page="shop">Shop</button><button class="main sign" data-act="cook">${cook ? "Carry on" : "Cook"}</button></div>
-      <div class="links"><button data-act="open" data-page="words">Read it in words</button>${cook ? `<button data-act="restart">${cook.recipe === recipe.id ? "Start again" : "Cook this instead"}</button>` : ""}</div></div></main>`;
+      <div class="links"><button data-act="open" data-page="words">Read it in words</button>${cook ? `<button data-act="restart">${same ? "Start again" : "Cook this instead"}</button>` : ""}</div></div></main>`;
+  const tabs = $(".tabs"), tab = $(".tabs [aria-pressed=true]");
+  tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+}
+
+// The other options for one part of the dinner
+function swapSheet(slot) {
+  const now = chosen(recipe);
+  const note = (id, { food, means }) => means ?? [slot === "side" && recipe.plan({ ...now, side: id }).minutes + " min", food[1] && food[1] + " g fibre"].filter(Boolean).join("<br>");
+  $("#sheet").innerHTML = `<h2 class="sign">${{ sauce: "Which sauce?", greens: "Which greens?", side: "What on the side?" }[slot]}</h2><div class="goods options">${recipe.slots[slot].map(id => {
+    const part = SLOTS[slot].from[id];
+    return `<button data-act="choose" data-slot="${slot}" data-option="${id}" aria-pressed="${id === now[slot]}"><div class="disc"><div class="food">${picture(part.photo ?? "plate")}</div>${rim()}</div><span class="sign">${part.name}</span><span class="muted">${note(id, part)}</span></button>`;
+  }).join("")}</div>`;
+  $("#sheet").showModal();
 }
 
 const isTicked = item => item.id in have && (item.group !== "fresh" || Date.now() - have[item.id] < FRESH_TICK_LASTS);
 function shopPage() {
   const items = itemsFor(recipe), buy = items.filter(item => item.photo), count = buy.filter(item => !isTicked(item)).length;
+  // What else the shop may have for a part of the dinner. A tap swaps it, here and in the steps.
+  const instead = ({ slot }) => slot ? recipe.slots[slot].filter(id => id !== chosen(recipe)[slot]).map(id => [id, SLOTS[slot].from[id]]).filter(([, part]) => (part.items?.[0] ?? part.item)?.photo) : [];
   const press = item => `data-act="tick" data-item="${item.id}" aria-pressed="${isTicked(item)}"`;
   $("#app").innerHTML = `<main class="page shop">
-    <header><div><p class="sign">${planFor(recipe).title}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
+    <header><div><p class="sign">${titleOf(planFor(recipe), chosen(recipe))}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
     <div class="goods">${buy.map(item => `<button ${press(item)}><div class="disc"><div class="food">${picture(item.photo)}</div>${rim()}</div><span class="sign">${item.name}</span><span class="muted">${item.buy}</span></button>`).join("")}</div>
     <h2 class="sign">If they don't have it</h2>
-    ${list(buy.filter(item => item.or).map(item => [item.name + ":", item.or]))}
+    ${buy.filter(item => item.slot).map(item => `<div class="swaps"><p><b>${item.name}:</b> <span class="muted">${item.or ? item.or + " Or tap one to swap to it." : "tap one to swap to it."}</span></p>
+      <div class="cupboard">${instead(item).map(([id, part]) => `<button data-act="choose" data-slot="${item.slot}" data-option="${id}">${part.name}</button>`).join("")}</div></div>`).join("")}
+    ${list(buy.filter(item => item.or && !item.slot).map(item => [item.name + ":", item.or]))}
     <h2 class="sign">Check at home before you go</h2>
     <div class="cupboard">${items.filter(item => !item.photo).map(item => `<button ${press(item)}>${isTicked(item) ? "✓ " : ""}${item.name}</button>`).join("")}</div>
     <div class="pair"><button class="sign" data-act="close">Back</button><button class="main sign" data-act="cook">Cook</button></div></main>`;
 }
 
 function wordsPage(plan) {
-  const picked = Object.entries(chosen(recipe)).map(([id, value]) => {
+  const all = chosen(recipe), asked = plan.frames.flatMap(f => f.choices ?? []);
+  const picked = asked.map(id => {
     const choice = recipe.choices.find(c => c.id === id);
-    return choice.cm ? value + " cm thick" : choice.options[value][0].toLowerCase();
+    return choice.cm ? all[id] + " cm thick" : choice.options[all[id]][0].toLowerCase();
   });
+  const about = (n, to) => (Math.round(n / to) * to).toLocaleString("en-AU"), [protein, fibre, calories] = recipe.food(all);
+  const portion = share => [about(protein * share, 5) + " g", about(fibre * share, 1) + " g", about(calories * share, 50)];
   $("#app").innerHTML = `<main class="page text">
     <button data-act="close">‹ Back</button>
-    <h1 class="sign">${plan.title}</h1>
-    <p><b>For one.</b> ${recipe.amounts}</p>
+    <h1 class="sign">${titleOf(plan, all)}</h1>
+    <h2 class="sign">What goes in</h2>
+    <ul class="trouble">${recipe.amounts(all).map(amount => `<li>${capital(amount)}</li>`).join("")}</ul>
     <h2 class="sign">What makes it taste amazing</h2>
-    <ol>${recipe.flavour.map(([what, why]) => `<li><b>${what}</b> ${why}</li>`).join("")}</ol>
+    <ol>${recipe.flavour(all).map(([what, why]) => `<li><b>${what}</b> ${why}</li>`).join("")}</ol>
     <h2 class="sign">How to cook it</h2>
-    <p><a href="${recipe.video.url}" target="_blank" rel="noopener">${recipe.video.name}</a>. ${recipe.video.note}</p>
-    <p class="muted" style="margin-top:10px">The dial settings are for a ${COOKERS.pot.model} electric pot and a ${COOKERS.pan.model} electric pan. The times are for ${picked.join(", ")}.</p>
+    ${recipe.video ? `<p><a href="${recipe.video.url}" target="_blank" rel="noopener">${recipe.video.name}</a>. ${recipe.video.note}</p>` : ""}
+    <p class="muted" style="margin-top:10px">The dial settings are for a ${COOKERS.pot.model} electric pot and a ${COOKERS.pan.model} electric pan.${picked.length ? ` The times are for ${picked.join(", ")}.` : ""}</p>
     ${plan.frames.filter(f => f.how || f.run).map(f => `<h3>${f.do}</h3>${f.run
       ? `<table><tbody>${f.run.cues.map(cue => `<tr><td>${clock(cue.at)}</td><td><b>${cue.do}${/[.?!]$/.test(cue.do) ? "" : "."}</b> ${cue.more}</td></tr>`).join("")}</tbody></table>`
       : steps(f.how)}${list(f.wrong, "?")}`).join("")}
-    <h2 class="sign">Not very hungry?</h2><p>${recipe.portions.text}</p>
-    <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead><tbody>${recipe.portions.rows.map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
-    <p class="muted">${recipe.portions.note}</p>
+    <h2 class="sign">Not very hungry?</h2><p>${recipe.small}</p>
+    <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead><tbody>${[["The whole plate", ...portion(1)], ["Half of it", ...portion(.5)]].map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p class="muted">Estimates from the Australian Food Composition Database.</p>
     ${recipe.notes.map(([name, text]) => `<h2 class="sign">${name}</h2><p>${text}</p>`).join("")}
     <p class="muted" style="margin-top:34px">The pictures are computer-made, to show what to aim for.</p></main>`;
 }
@@ -576,7 +642,7 @@ function route() {
   if ($("#sheet").open) $("#sheet").close();
   shown = null;
   if (!page) opened = false;
-  document.title = plan.title;
+  document.title = titleOf(plan, chosen(now));
   if (page === "cook" && cook?.recipe !== recipe.id) begin();
   const show = () => {
     if (page === "cook") draw("enter");
@@ -617,11 +683,19 @@ const actions = {
   },
   back: () => go(cook.frame - 1, true),
   quit: finish,
-  pick: ({ pick, by }) => {
-    const choice = recipe.choices.find(c => c.id === pick), now = chosen(recipe);
-    now[pick] = choice.cm ? choice.cm[choice.cm.indexOf(now[pick]) + Number(by)] : (now[pick] + 1) % choice.options.length;
-    choices[recipe.id] = now;
-    save("choices", choices);
+  swap: ({ slot }) => swapSheet(slot),
+  choose: ({ slot, option }) => {
+    pick(recipe, slot, option);
+    if ($("#sheet").open) $("#sheet").close();
+    const y = scrollY, show = () => { route(); scrollTo(0, here().page ? y : 0); };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(show);
+    else show();
+  },
+  pick: ({ pick: id, by }) => {
+    const choice = recipe.choices.find(c => c.id === id), was = cook.choices[id];
+    const value = choice.cm ? choice.cm[choice.cm.indexOf(was) + Number(by)] : (was + 1) % choice.options.length;
+    pick(recipe, id, value);
+    cook.choices = { ...cook.choices, [id]: value };
     prepare();
     keep();
     draw();
@@ -656,8 +730,8 @@ const actions = {
   },
 };
 document.addEventListener("click", event => {
-  if ($("#sheet").open) return $("#sheet").close();
   const target = event.target.closest("a, [data-act]");
+  if ($("#sheet").open && target?.dataset.act !== "choose") return $("#sheet").close();
   if (target?.dataset.act) actions[target.dataset.act](target.dataset);
 });
 addEventListener("keydown", event => {

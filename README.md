@@ -4,15 +4,18 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 
 **https://gunba.github.io/recipes/**
 
-- [Steak, asparagus and mash](https://gunba.github.io/recipes/#steak)
-- [Salmon and asparagus, with leftover mash or potatoes](https://gunba.github.io/recipes/#salmon)
+- [Steak](https://gunba.github.io/recipes/#steak), [salmon](https://gunba.github.io/recipes/#salmon) or [chicken](https://gunba.github.io/recipes/#chicken), with any sauce, greens and side
+- [Beef stroganoff](https://gunba.github.io/recipes/#stroganoff)
+- [Butter chicken](https://gunba.github.io/recipes/#curry)
+- [Cheeseburger with garlic mushrooms](https://gunba.github.io/recipes/#burger)
 
 ## The design
 
+- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens or another side, and the steps, the times, the shopping list and the photo of the plate follow.
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
-- **The time at the pan runs by itself.** One tap starts it as the steak goes in. The photo flips when the steak should, with a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **The time at the pan runs by itself.** One tap starts it as the food goes in. Each change comes with a new photo, a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
 - **It works with what the shop had.** The cook says what they bought: one or two pieces, how thick, with or without fat or skin. The steps and times follow.
 - **Lengths are drawn at real size**, so that you can hold a steak or a chunk of potato against the screen.
 - **Nothing is assumed.** The words say what to do with your hands, how long it takes, how to tell that it has worked, and what to do if it hasn't. A cooking word is only used if the page also explains it.
@@ -25,38 +28,55 @@ The recipes are written for two electric cookers that stand on the bench, and no
 | [Sunbeam SKM4000DF](https://www.sunbeam.com.au/media/pdf_files/SKM4000DF_Sunbeam-DiamondForce-Skillet-User-Guide.pdf) pan, 25 cm | Temperature | Used for |
 | --- | --- | --- |
 | MAX | 190 to 210°C | Heating the pan, browning |
-| Between MED and MAX | 150 to 175°C | Butter, asparagus, salmon |
-| MED | 120 to 140°C | Only when it smokes |
+| Between MED and MAX | 150 to 175°C | Butter, greens, mushrooms, salmon, chicken |
+| MED | 120 to 140°C | Sauces with cream or honey, and when it smokes |
 
 | [Sunbeam DF4500A](https://www.manualslib.com/manual/715533/Sunbeam-Df4500.html) pot, 5 litres | Temperature | Used for |
 | --- | --- | --- |
 | 6 | 160°C | Boiling water with the lid on |
+| 4 | 140°C | Pasta |
 | 3 | 125°C | Gentle bubbles |
 
 From their manuals: the pan needs several minutes to reach an even heat, and it can't be moved while it's hot. Metal scratches it, so checks with a knife or fork happen on a plate. The pot has a wire basket that hooks on its rim, so nobody has to pour out boiling water.
 
 ## How it works
 
-- `recipes.js` holds the recipes, `index.html` draws them, and `img/` holds the photos (`NAME.webp`, with `NAME-s.webp` for small ones). There is no build step.
+- `recipes.js` holds the parts and the recipes, `index.html` draws them, and `img/` holds the photos (`NAME.webp`, with `NAME-s.webp` for small ones). There is no build step.
 - Pushing to `main` publishes the site through GitHub Pages, usually within a couple of minutes.
 - An address is `#recipe/page`, such as `#salmon/shop`. A page is `cook`, `shop`, `words` or a part of the hour.
-- The browser remembers the recipe, the choices, the shopping list and the dinner being cooked. Ticks on fresh food clear themselves after two days.
+- The browser remembers the recipe, the choices, the shopping list and the dinner being cooked. A dinner that has been started keeps its own choices, so that swapping a part on the front page doesn't change it. Ticks on fresh food clear themselves after two days.
 - The screen stays on while cooking. Timers only ring while the page is open.
+
+## The parts of a dinner
+
+`recipes.js` starts with the steps that recipes share. After that come the parts:
+
+- `GREENS` and `SIDES`: how each one is prepared, cooked and served, its layer on the plate, what to buy, and its grams of protein, grams of fibre and Calories.
+- `SAUCES`: the same for the sauces. `addSauce` holds their steps at the pan.
+- `MEATS`: how to dry, cook and check the steak, the salmon and the chicken. The minutes for each thickness are above it.
+- `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
+
+Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
 
 ## Adding a recipe
 
-Add an entry to `RECIPES` in `recipes.js`.
+Add an entry to `RECIPES`, at the end of `recipes.js`.
 
 | Field | What it holds |
 | --- | --- |
-| `name` | One word for the button on the front page |
+| `name` | One or two words for the button on the front page |
+| `slots` | The options for each part that can be swapped: `sauce`, `greens`, `side` |
+| `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
-| `plan` | A function that takes the choices, by `id`, and returns `{title, minutes, clock, frames}`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it |
-| `items` | A function that takes the choices and returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, and `or` says what to get if the shop doesn't have it. Reuse the same `id` for the same food |
+| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it |
+| `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
+| `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
-| `flavour`, `amounts`, `portions`, `notes`, `video` | The page in words |
+| `flavour`, `small`, `notes`, `video` | The page in words. `flavour` is a function, and `small` says what to do for a small dinner |
 
-In the plan, `minutes` is the time until eating. `clock` lists the parts of the hour: `id`, `at` (the minute), `photo` and `name`. A part is explained by the frames listed in `frames`, or the frame with the same `id`, or its own `how`. The last one is the finished plate. Photos on the clock need at least 4.3 minutes between them.
+`title` is a list: the name of the dish, then its parts, such as `["Steak", {slot: "sauce"}, {slot: "greens"}]`.
+
+`schedule` works out the clock from the minutes that each frame takes (`takes`) and the timers that it waits for. A frame or a cue with a `spot` starts a new photo on the clock. `spot` is its name, or `{id, name, photo}`, with `frames` or `how` when the frames that follow don't explain it. The last one is the finished plate. When two photos would be too close, the second one joins the first.
 
 `frames` are the photos to match, in order. A frame has a `photo`, `do` (a few big words) and `how` (the steps, up to five short ones, so that they fit under the photo on a small phone). The same steps appear on the front page and on the page in words. It can also have:
 
@@ -69,6 +89,7 @@ In the plan, `minutes` is the time until eating. `clock` lists the parts of the 
 - `onArrive`, `onLeave`: a timer that starts in the corner. With `rings: true` it rings when it ends, and a tap on it leads to the frame that uses it.
 - `waits`: the id of a timer to wait for. It rings when the timer ends, and the frame is skipped if that has already happened.
 - `uses`: the id of a timer that this frame takes out of the corner.
+- `takes`, `spot`: for `schedule`, above.
 - `run`: the time at the pan, made with `timeline`. A cue has `photo`, `do`, `more` and `heat`. `again` is the photo and heat to show instead when the cook asks for another minute.
 
 Wording that has confused a first-time cook, and what to write instead:
@@ -82,7 +103,7 @@ Wording that has confused a first-time cook, and what to write instead:
 - Put everything that goes in the pan in the big words. Garlic that was only in the small text got missed.
 - Name the setting on the cook's own dial. "Three-quarters up" is a different heat on every cooker.
 
-Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges.
+Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges. A photo can also be a list of layers, from the bottom up. Plates are drawn that way: `plate`, then a see-through layer for each part (`on-steak`, `on-mash`, `on-asparagus`), so that every mix has a photo. Chopping boards work the same, with `board-empty` and `b-` layers.
 
 ## Where the methods come from
 
@@ -104,7 +125,28 @@ Salmon
 - How much lemon goes in the butter: [The Kitchn](https://www.thekitchn.com/pan-seared-salmon-22947824) and [RecipeTin Eats](https://www.recipetineats.com/garlic-butter-salmon-recipe)
 - Small potatoes: [taste.com.au](https://www.taste.com.au/healthy/articles/chat-potatoes-2/bxr6vu7m)
 
-Both
+Chicken
+
+- The method, and the creamy mushroom sauce: [Cafe Delites](https://cafedelites.com/chicken-thighs). The minutes come from the same heat model, for the lower heat of this pan and with the lid on after the flip.
+- When it's safe to eat, for chicken, mince and fish: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/cooking-temperatures)
+
+Sauces, greens and sides
+
+- Soy and honey: RecipeTin Eats, for [salmon](https://www.recipetineats.com/honey-garlic-salmon/) and [chicken](https://www.recipetineats.com/honey-garlic-chicken/)
+- Garlic mushrooms: [The Kitchn](https://www.thekitchn.com/garlic-mushrooms-264192)
+- Green beans and broccoli in the pan: [The Kitchn](https://www.thekitchn.com/garlic-green-beans-recipe-23396139) and [Gimme Recipe](https://gimmerecipe.com/recipes/broccoli-on-stove-with-butter)
+- Greens in the microwave: [Oregon State University](https://extension.oregonstate.edu/imported-publication/microwave-fresh-vegetables)
+- Pasta: [BBC Good Food](https://www.bbcgoodfood.com/howto/guide/how-cook-pasta)
+
+Stroganoff, butter chicken and burger
+
+- Beef stroganoff: [RecipeTin Eats](https://www.recipetineats.com/beef-stroganoff/)
+- Butter chicken: [RecipeTin Eats](https://www.recipetineats.com/butter-chicken/), and [Patak's](https://www.pataks.com.au/recipes/anjalis-ultimate-butter-chicken) for making it from a jar of paste
+- Burgers: [RecipeTin Eats](https://www.recipetineats.com/hamburger-recipe/)
+
+Only the steak and the salmon have been cooked from this page so far. The times for everything else come from these recipes and the heat model.
+
+All of them
 
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
