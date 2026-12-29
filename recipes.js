@@ -87,11 +87,11 @@ function timeline(heat, fill) {
 }
 
 // Asparagus cooks in what the steak or the salmon left in the pan: 4 minutes for thin stalks (0) and 6 for thick ones (1).
-// first is what to do as it goes in, and second what to do a minute later.
-function addAsparagus(add, thickness, first, second, tool) {
+// first is what the screen says as it goes in, and second what changes on the one after it, where there is time for another job.
+function addAsparagus(add, thickness, tool, first, second) {
   add(60, { photo: "pan-6", ...first });
   for (let minute = 1; minute < [4, 6][thickness]; minute++) {
-    add(60, { photo: minute === 1 ? "pan-6" : "pan-7", do: "Roll it around", more: minute === 1 ? second : `Use the ${tool}, so that every side cooks.` });
+    add(60, { photo: minute === 1 ? "pan-6" : "pan-7", do: "Roll it around", more: `Use the ${tool}, so that every side cooks.`, ...(minute === 1 ? second : {}) });
   }
   add(30, { photo: "pan-7", heat: PAN_OFF, do: "Easy to cut? Pan off", more: "Lift out the thickest stalk and cut it on the plate. If it's still hard, press +1 min. If it's soft, turn the pan off at the wall." });
 }
@@ -124,8 +124,8 @@ const steakRun = ({ count, thick, done, fat, stalks }) => timeline(SEAR, add => 
   }
   add(40, { labels, photo: "rest", again: { photo: "pan-5", heat: FRY }, do: both ? "Steaks out" : "Steak out",
     more: `Put ${it} on the clean plate. Cut a small slit in the thickest part${both ? " of the bigger one" : ""}. It should be ${["deep pink", "light pink", "brown"][done]}. If it's too red, put ${it} back and press +1 min.` });
-  addAsparagus(add, stalks, { do: "Asparagus in", more: "Put it in the same pan. Leave the melted butter in, because it's your sauce. Add a pinch of salt." },
-    "Use the tongs. Then warm your dinner plate under the hot tap, and dry it.", "tongs");
+  addAsparagus(add, stalks, "tongs", { do: "Asparagus in", more: "Put it in the same pan. Leave the melted butter in, because it's your sauce. Add a pinch of salt." },
+    { more: "Use the tongs. Then warm your dinner plate under the hot tap, and dry it." });
 });
 
 function steakPlan(c) {
@@ -255,12 +255,11 @@ function steakPlan(c) {
 // Minutes in the pan before and after the flip, by thickness in cm: with the skin on, and without it
 const SALMON_MINUTES = { 1.5: [[3, 1], [3, 1]], 2: [[4, 2], [4, 2]], 2.5: [[6, 2], [5, 3]], 3: [[7, 3], [6, 4]], 3.5: [[9, 3], [8, 4]], 4: [[11, 4], [9, 6]] };
 
-// The options for the salmon's greens: thin asparagus, thick asparagus, or green beans. Asparagus cooks in the pan after the
-// salmon, and beans in the pot with the potatoes.
-const BEANS = 2;
+// The options for what goes with the salmon: small potatoes, normal ones (1) that get cut into chunks, or leftover mash
+const SMALL = 0, MASH = 2;
 
 // From the salmon going in to the pan being done
-const salmonRun = ({ count, thick, skin, greens }) => timeline(SEAR, add => {
+const salmonRun = ({ count, thick, skin, potatoes, stalks }) => timeline(SEAR, add => {
   const [before, after] = SALMON_MINUTES[thick][skin], both = count === 1, it = both ? "them" : "it", crisp = skin === 0;
   const labels = both ? [[50, 86, "The same for both"]] : [], quiet = before * 60 - 90, halves = quiet >= 120 ? 2 : 1;
   add(30, { labels, photo: "pan-fish-1", do: `${crisp ? "Skin side down." : "Salmon in."} Press ${it}`,
@@ -271,85 +270,87 @@ const salmonRun = ({ count, thick, skin, greens }) => timeline(SEAR, add => {
   add(60, { labels, photo: "pan-fish-side", do: "Look at the side", more: "The pale part should be well over halfway up, like this. If it isn't there yet, press +1 min." });
   add(after * 60, { labels, flip: true, photo: "pan-fish-3", do: both ? "Flip both" : "Flip it",
     more: `Slide the egg flip underneath and turn ${it} over gently. If ${both ? "they stick" : "it sticks"}, wait 30 seconds and try again.` });
-  const out = { photo: "plate-fish-done", again: { photo: "pan-fish-3", heat: FRY }, do: "Salmon out. Is it done?" };
-  const check = `Put it on your dinner plate${crisp ? ", skin up" : ""}. Twist a fork in the thickest part. It should come apart and be pale all through.`;
-  if (greens === BEANS) {
-    add(60, { labels, photo: "pan-fish-4", heat: PAN_OFF, do: "Pan off. Butter in", more: "Turn it off at the wall. Add the butter and garlic. When the butter has melted, squeeze in the lemon half and stir it around the salmon." });
-    add(40, { ...out, more: check + " If not, put it back, turn the pan on and press +1 min." });
-  } else {
-    add(40, { ...out, more: check + " If not, put it back and press +1 min." });
-    addAsparagus(add, greens, { do: "Butter in, then asparagus", more: "Put the butter and garlic in the same pan. When the butter has melted, add the asparagus and a pinch of salt." },
-      "Use the wooden spoon, so that every side cooks.", "wooden spoon");
-  }
+  add(40, { photo: "plate-fish-done", again: { photo: "pan-fish-3", heat: FRY }, do: "Salmon out. Is it done?",
+    more: `Put it on your dinner plate${crisp ? ", skin up" : ""}. Twist a fork in the thickest part. It should come apart and be pale all through. If not, put it back and press +1 min.` });
+  addAsparagus(add, stalks, "wooden spoon", { do: "Butter in, then asparagus", more: "Put the butter and garlic in the same pan. When the butter has melted, add the asparagus and a pinch of salt." },
+    potatoes === MASH ? { do: "Roll it. Heat the mash", more: "Roll the asparagus around with the wooden spoon. Then put the mash in the microwave for 2 minutes." } : {});
 });
 
 function salmonPlan(c) {
-  const both = c.count === 1, it = both ? "them" : "it", crisp = c.skin === 0, small = c.potatoes === 0, beans = c.greens === BEANS, pot = small ? "basket-small" : "basket-white";
-  const photos = beans ? { board: "board-beans", soft: "basket-small-drain", bowl: "bowl-beans", greens: "plate-fish-3", done: "plate-fish-4" }
-    : { board: "board-asparagus", soft: small ? "basket-small-soft" : "basket-white-drain", bowl: small ? "bowl-small" : "bowl-white", greens: "plate-fish-5", done: "plate-fish-6" };
-  const [before, after] = SALMON_MINUTES[c.thick][c.skin], boiling = (small ? 16 : 15) - (beans ? 4 : 0);
-  const out = (beans ? 44 : 43) + before + after, plate = beans ? out : out + [5, 7][c.greens];
+  const both = c.count === 1, it = both ? "them" : "it", crisp = c.skin === 0, small = c.potatoes === SMALL, mash = c.potatoes === MASH;
+  const pot = small ? "basket-small" : "basket-white", plates = mash ? ["plate-fish-mash-1", "plate-fish-mash-2", "plate-fish-mash-3"] : ["plate-fish-2", "plate-fish-5", "plate-fish-6"];
+  const [before, after] = SALMON_MINUTES[c.thick][c.skin], boiling = small ? 16 : 15;
+  // When the pot is finished with, the salmon comes out, and the asparagus comes out
+  const potDone = mash ? 0 : 30, salmonOut = potDone + 13 + before + after, panDone = salmonOut + [5, 7][c.stalks];
+  const ready = {
+    id: "ready", photo: "board-asparagus", do: "Get the rest ready",
+    labels: [[73, 10.5, "Garlic"], [73, 64, "Butter"], [73, 90, "Lemon"]],
+    how: [
+      ASPARAGUS,
+      GARLIC,
+      "<b>Butter:</b> 1 slice, 1 cm thick. It's for the asparagus and the sauce. <b>Lemon:</b> cut in half. You need one half.",
+      "<b>Next to the pan:</b> a plastic egg flip, a wooden spoon, the pan's lid and your dinner plate.",
+    ],
+  };
   return {
-    title: beans ? "Salmon & green beans" : "Salmon & asparagus",
-    minutes: plate + 4,
+    title: "Salmon & asparagus",
+    minutes: panDone + 4,
     clock: [
-      { id: "pot", at: 0, photo: pot + "-1", name: "Potatoes in the pot" },
-      { id: "boil", at: 5, photo: pot + "-boil", name: "Boil the water" },
-      { id: "simmer", at: 13, photo: pot + "-2", name: `Turn it down for ${boiling} minutes` },
-      { id: "ready", at: 18, photo: photos.board, name: "Get the rest ready" },
-      ...(beans ? [{ id: "beans", at: 25, photo: "basket-small-beans", name: "Beans in the same pot" }] : []),
-      { id: "drain", at: 30, photo: photos.soft, name: beans ? "Take it all out" : "Take the potatoes out", frames: ["soft", "bowl"] },
-      { id: "dry", at: 35, photo: "salmon-raw", name: "Dry the salmon while the pan heats", frames: ["heat", "dry"] },
-      { id: "salmon", at: 41, photo: "pan-fish-3", name: "Cook the salmon", frames: ["oil", "salmon"] },
-      ...(beans ? [] : [{ id: "asparagus", at: out, photo: "pan-7", name: "Cook the asparagus", heat: FRY, how: [
+      ...(mash ? [{ id: "ready", at: 0, photo: "board-asparagus", name: "Get everything ready", frames: ["mash", "ready"] }] : [
+        { id: "pot", at: 0, photo: pot + "-1", name: "Potatoes in the pot" },
+        { id: "boil", at: 5, photo: pot + "-boil", name: "Boil the water" },
+        { id: "simmer", at: 13, photo: pot + "-2", name: `Turn it down for ${boiling} minutes` },
+        { id: "ready", at: 18, photo: "board-asparagus", name: "Get the rest ready" },
+        { id: "drain", at: 30, photo: small ? "basket-small-soft" : "basket-white-drain", name: "Take the potatoes out", frames: ["soft", "bowl"] },
+      ]),
+      { id: "dry", at: potDone + 5, photo: "salmon-raw", name: "Dry the salmon while the pan heats", frames: ["heat", "dry"] },
+      { id: "salmon", at: potDone + 11, photo: "pan-fish-3", name: "Cook the salmon", frames: ["oil", "salmon"] },
+      { id: "asparagus", at: salmonOut, photo: "pan-7", name: "Cook the asparagus", heat: FRY, how: [
         "When the salmon is out, put the butter and garlic in the same pan. When the butter has melted, add the asparagus and a pinch of salt.",
         "Roll it around with a wooden spoon every minute, for about 4 minutes. Thick stalks take 6.",
+        ...(mash ? ["Heat the mash in the microwave for 2 minutes while you wait."] : []),
         "Lift out the thickest stalk and cut it on a plate. When it's soft, turn the pan off at the wall.",
-      ] }]),
-      { id: "plate", at: plate, photo: photos.done, name: "Put it on the plate", frames: ["plate-potatoes", "plate-greens", "plate-sauce"] },
+      ] },
+      { id: "plate", at: panDone, photo: plates[2], name: "Put it on the plate", frames: ["plate-potatoes", "plate-asparagus", "plate-sauce"] },
     ],
     frames: [
       {
-        photo: "buy-salmon", do: "What did you get?", more: "Tap these until they match.", choices: ["count", "skin", "potatoes", "greens"], prompt: "Tap up here when it's right",
+        photo: "buy-salmon", do: "What did you get?", more: "Tap these until they match.", choices: ["count", "skin", "potatoes", "stalks"], prompt: "Tap up here when it's right",
       },
-      {
-        id: "pot", photo: pot + "-1", do: "Potatoes in the pot",
-        how: [
-          small ? "Wash about 7 small potatoes under the tap. Leave the skin on. Cut any that are bigger than a golf ball in half."
-            : "Wash 2 potatoes, or 3 if they're small. Leave the skin on. Cut them in half, lay the flat side down, and cut chunks about 3 cm wide. Keep the fingertips of your other hand tucked in.",
-          BASKET, COVER + " " + SALT_WATER,
-        ],
-      },
-      boil(pot + "-boil"),
-      simmer(pot + "-2", boiling, beans ? "it's time for the beans" : "they're ready"),
-      {
-        id: "ready", photo: photos.board, do: "Get the rest ready",
-        labels: [[73, 10.5, "Garlic"], [73, 64, "Butter"], [73, 90, "Lemon"]],
-        how: [
-          beans ? "<b>Beans:</b> rinse a big handful. Cut or snap off the end that has the stalk." : ASPARAGUS,
-          GARLIC,
-          `<b>Butter:</b> 1 slice, 1 cm thick. It's for the ${beans ? "" : "asparagus and the "}sauce. <b>Lemon:</b> cut in half. You need one half.`,
-          "<b>Next to the pan:</b> a plastic egg flip, a wooden spoon, the pan's lid and your dinner plate.",
-        ],
-      },
-      { waits: "potatoes", photo: pot + "-2", do: "Nothing to do", video: true, prompt: beans ? "It rings when it's time for the beans" : "It rings when they're ready" },
-      ...(beans ? [
+      ...(mash ? [
         {
-          id: "beans", photo: "basket-small-beans", do: "Beans in the same pot", heat: SIMMER, prompt: "Tap when they're in", uses: "potatoes",
-          how: ["Put the beans in the basket with the potatoes.", "Let it all bubble for 4 more minutes. If the bubbles stay away, turn the dial up to 4."],
-          onLeave: { id: "beans", minutes: 4, photo: "basket-small-beans", rings: true },
+          id: "mash", photo: "bowl-mash", do: "Get the mash ready", prompt: "Tap when it's in the bowl",
+          how: [
+            "Take the mash out of the fridge. It keeps for 3 days if it went in there within 2 hours of cooking.",
+            "Put it in a bowl that can go in the microwave. Add a splash of milk or water, and put a plate on top.",
+            "Don't heat it yet. You do that while the asparagus cooks.",
+          ],
+          wrong: [["No microwave", "Heat the mash in the electric pot before you turn the pan on. Add a splash of milk, turn the dial to 2, and stir until it's steaming. Then put it in the bowl with the plate on top."]],
         },
-        { waits: "beans", photo: "basket-small-beans", do: "Nothing to do", prompt: "It rings when they're ready" },
-      ] : []),
-      beans ? soft(photos.soft, "beans", "basket-small-beans") : soft(photos.soft, "potatoes", pot + "-2"),
-      {
-        id: "bowl", photo: photos.bowl, do: "Into a bowl", heat: POT_OFF, prompt: beans ? "Tap when it's all in the bowl" : "Tap when they're in the bowl",
-        how: [
-          "Turn the pot off at the wall. Leave it where it is until the water is cold.",
-          `Tip ${beans ? "everything" : "the potatoes"} out of the basket into a big bowl.`,
-          `Put a plate on top of the bowl. ${beans ? "It stays" : "They stay"} warm while you use the pan.`,
-        ],
-      },
+        ready,
+      ] : [
+        {
+          id: "pot", photo: pot + "-1", do: "Potatoes in the pot",
+          how: [
+            small ? "Wash about 7 small potatoes under the tap. Leave the skin on. Cut any that are bigger than a golf ball in half."
+              : "Wash 2 potatoes, or 3 if they're small. Leave the skin on. Cut them in half, lay the flat side down, and cut chunks about 3 cm wide. Keep the fingertips of your other hand tucked in.",
+            BASKET, COVER + " " + SALT_WATER,
+          ],
+        },
+        boil(pot + "-boil"),
+        simmer(pot + "-2", boiling, "they're ready"),
+        ready,
+        { waits: "potatoes", photo: pot + "-2", do: "Nothing to do", video: true, prompt: "It rings when they're ready" },
+        soft(small ? "basket-small-soft" : "basket-white-drain", "potatoes", pot + "-2"),
+        {
+          id: "bowl", photo: small ? "bowl-small" : "bowl-white", do: "Into a bowl", heat: POT_OFF, prompt: "Tap when they're in the bowl",
+          how: [
+            "Turn the pot off at the wall. Leave it where it is until the water is cold.",
+            "Tip the potatoes out of the basket into a big bowl.",
+            "Put a plate on top of the bowl. They stay warm while you use the pan.",
+          ],
+        },
+      ]),
       heatPan("Get the salmon ready while you wait."),
       {
         id: "dry", photo: "salmon-raw", do: "Dry the salmon", choices: ["thick"], prompt: "Tap when it's dry and salted",
@@ -365,35 +366,39 @@ function salmonPlan(c) {
           "When the salmon goes in, this page runs by itself. It beeps when there's something to do.",
           `It cooks on ${crisp ? "its skin" : "one side"} for about ${before} minutes. Don't move it${crisp ? ", so that the skin goes crisp" : ""}.`,
           "Watch its side. The pale colour climbs up from the bottom. When it's well over halfway up, it's time to flip.",
-          `It gets ${after === 1 ? "1 minute" : after + " minutes"} on the other side. Then ${beans ? "the pan goes off, and the butter, garlic and lemon go in. That's your sauce."
-            : "it waits on your plate while the asparagus cooks in the same pan, with the butter and garlic."}`,
+          `It gets ${after === 1 ? "1 minute" : after + " minutes"} on the other side. Then it waits on your plate while the asparagus cooks in the same pan, with the butter and garlic.`,
         ],
       },
-      PAN_WAIT,
+      { ...PAN_WAIT, video: mash },
       oil(`If the salmon looks wet again, press ${it} dry with paper towel.`, "salmon goes"),
       {
-        run: salmonRun(c), do: beans ? "Salmon, then the sauce" : "Salmon, then asparagus",
+        run: salmonRun(c), do: "Salmon, then asparagus",
         wrong: [["Stuck to the pan", "Wait 30 seconds. It lets go by itself when it's ready."], ["White bits on the fish", "That's protein from the fish. It's fine to eat."],
           ["It broke apart", "It tastes the same. Push the pieces together and keep going."], ["Spitting a lot", "There's water on the food. Stand back, and turn the dial down a little."],
-          ...(beans ? [] : [BLACK_BUTTER]), SMOKING, FIRE],
+          BLACK_BUTTER, SMOKING, FIRE],
       },
       {
-        id: "plate-potatoes", photo: "plate-fish-2", do: "Potatoes beside it",
+        id: "plate-potatoes", photo: plates[0], do: mash ? "Mash beside it" : "Potatoes beside it",
         how: [
           `The salmon is on the plate already${crisp ? ", with its skin up so that it stays crisp" : ""}.${both ? " The second piece goes in the fridge when it has cooled." : ""}`,
-          "If the potatoes have gone cold, microwave them for a minute.",
-          "Put them next to the salmon. Press each one with a fork until it cracks open, so that it soaks up the sauce.",
+          ...(mash ? [
+            "Stir the mash. It should be steaming hot all the way through. If it isn't, give it another minute.",
+            "Put a big spoonful next to the salmon. Press the back of the spoon into it, to make a dip for the sauce.",
+          ] : [
+            "If the potatoes have gone cold, microwave them for a minute.",
+            "Put them next to the salmon. Press each one with a fork until it cracks open, so that it soaks up the sauce.",
+          ]),
         ],
       },
       {
-        id: "plate-greens", photo: photos.greens, do: beans ? "Then the beans" : "Then the asparagus",
-        how: [`${beans ? "Put the beans" : "Lay the stalks"} in the space that's left, all pointing the same way. Leave the butter in the pan, because it's your sauce.`],
+        id: "plate-asparagus", photo: plates[1], do: "Then the asparagus",
+        how: ["Lay the stalks in the space that's left, all pointing the same way. Leave the butter in the pan, because it's your sauce."],
       },
       {
-        id: "plate-sauce", photo: photos.done, do: "Lemon butter on top", prompt: "Tap to finish",
+        id: "plate-sauce", photo: plates[2], do: "Lemon butter on top", prompt: "Tap to finish",
         how: [
-          ...(beans ? [] : ["Squeeze the lemon half into the butter that's left in the pan, and stir. Catch the pips in your other hand."]),
-          `Spoon the lemon butter over the potatoes and ${beans ? "beans" : "asparagus"}, and around the salmon. You don't need any more butter.`,
+          "Squeeze the lemon half into the butter that's left in the pan, and stir. Catch the pips in your other hand.",
+          `Spoon the lemon butter ${mash ? "into the dip in the mash, over the asparagus" : "over the potatoes and asparagus"}, and around the salmon. You don't need any more butter.`,
           "Add a pinch of salt and some pepper." + (crisp ? " The skin is good to eat, but you can peel it off." : ""),
           "Check that the pan is off at the wall, and eat.",
         ],
@@ -433,7 +438,7 @@ const RECIPES = [
     ],
     plan: steakPlan,
 
-    items: [
+    items: () => [
       { id: "steak", group: "fresh", name: "Steak", buy: "200 to 300 g, or a pack of 2", photo: "buy-steak",
         or: "Porterhouse, sirloin, scotch fillet, rump and eye fillet all work, from 1 to 4 cm thick. This page works out the time." },
       { id: "asparagus", group: "fresh", name: "Asparagus", buy: "1 bunch", photo: "buy-asparagus", or: "Broccolini. Cook it the same way." },
@@ -480,21 +485,22 @@ const RECIPES = [
     choices: [
       { id: "count", options: [["1 piece", "Keep the other one if you got 2"], ["2 pieces", "Cook both at once"]], usual: 0 },
       { id: "skin", options: [["Skin on", "Grey and shiny on one side"], ["No skin", "Orange all over"]], usual: 0 },
-      { id: "potatoes", options: [["Small potatoes", "About as big as a golf ball"], ["Normal potatoes", "You cut them into chunks"]], usual: 0 },
-      { id: "greens", options: [["Thin asparagus", "About as thick as a pencil"], ["Thick asparagus", "Closer to a finger"], ["Green beans", "They cook with the potatoes"]], usual: 0 },
+      { id: "potatoes", options: [["Small potatoes", "About as big as a golf ball"], ["Normal potatoes", "You cut them into chunks"], ["Leftover mash", "From the steak, up to 3 days old"]], usual: MASH },
+      { id: "stalks", options: [["Thin asparagus", "About as thick as a pencil"], ["Thick asparagus", "Closer to a finger"]], usual: 0 },
       { id: "thick", cm: [1.5, 2, 2.5, 3, 3.5, 4], means: THICK, usual: 2.5 },
     ],
     plan: salmonPlan,
 
-    items: [
+    items: ({ potatoes }) => [
       { id: "salmon", group: "fresh", name: "Salmon", buy: "125 to 300 g, in 1 or 2 pieces", photo: "buy-salmon",
         or: "Any salmon pieces work, with or without skin. The skin goes crisp, so it's the better one. Frozen salmon needs a night in the fridge first." },
-      { id: "asparagus", group: "fresh", name: "Asparagus", buy: "1 bunch", photo: "buy-asparagus", or: "Broccolini, cooked the same way. Or a big handful of green beans (150 g), which cook in the pot." },
-      { id: "small-potatoes", group: "fresh", name: "Small potatoes", buy: "About 7 (250 g)", photo: "buy-small-potatoes", or: "2 normal potatoes. You cut them into chunks." },
+      { id: "asparagus", group: "fresh", name: "Asparagus", buy: "1 bunch", photo: "buy-asparagus", or: "Broccolini or green beans. Cook them the same way, and choose thick asparagus on the page." },
+      potatoes === MASH ? { id: "mash", group: "fresh", name: "Mash from last time" }
+        : { id: "small-potatoes", group: "fresh", name: "Small potatoes", buy: "About 7 (250 g)", photo: "buy-small-potatoes", or: "2 normal potatoes. You cut them into chunks." },
       { id: "butter", group: "home", name: "Butter, 1 slice" },
       { id: "garlic", group: "home", name: "2 pieces of garlic" },
       { id: "lemon", group: "home", name: "Half a lemon" },
-      ...KITCHEN,
+      ...KITCHEN.filter(item => potatoes !== MASH || item.id !== "pot"),
       { id: "flip", group: "home", name: "Plastic egg flip" },
     ],
 
@@ -507,13 +513,13 @@ const RECIPES = [
       ["Cook it mostly on its skin.", "The skin takes the heat, so the fish above it stays juicy."],
       ["Don't move it.", "It lets go of the pan by itself when the skin is crisp."],
       ["Make the sauce in the same pan.", "The butter picks up the garlic and the brown bits. The lemon goes in when the pan is off."],
-      ["Crack the potatoes open.", "They soak up the lemon butter."],
+      ["Make a dip in the mash, or crack the potatoes open.", "Then they soak up the lemon butter."],
     ],
-    amounts: `125 to 300 g of salmon in 1 or 2 pieces, about 7 small potatoes (250 g), 1 bunch of asparagus or 150 g of green beans, 1 slice of butter (25 g), 2 garlic cloves, half a lemon, 2 teaspoons of oil, salt and pepper. You also need ${TOOLS}, and a plastic egg flip.`,
+    amounts: `125 to 300 g of salmon in 1 or 2 pieces, 1 bunch of asparagus, the mash left over from the steak or about 7 small potatoes (250 g), 1 slice of butter (25 g), 2 garlic cloves, half a lemon, 2 teaspoons of oil, salt and pepper. You also need ${TOOLS}, and a plastic egg flip.`,
     portions: {
-      text: "Have half of the salmon if the piece is big, with all of the asparagus, half of the potatoes and half of the sauce.",
+      text: "Have half of the salmon if the piece is big, with all of the asparagus, half of the mash or potatoes and half of the sauce.",
       rows: [["140 g of salmon", "40 g", "9 g", "800"], ["280 g of salmon", "65 g", "9 g", "1,100"], ["140 g, smaller plate", "35 g", "7 g", "600"]],
-      note: "Estimates from the Australian Food Composition Database.",
+      note: "With 250 g of potatoes. Leftover mash has about 2 g less fibre. Estimates from the Australian Food Composition Database.",
     },
     notes: [
       ["Is it done?", "Twist a fork in the thickest part. Cooked salmon is pale all the way through and comes apart easily. With a thermometer, that is 63°C in the middle."],

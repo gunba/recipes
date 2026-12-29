@@ -266,7 +266,7 @@ const chosen = r => Object.fromEntries(r.choices.map(choice => {
   const value = choices[r.id]?.[choice.id];
   return [choice.id, isValid(choice, value) ? value : choice.usual];
 }));
-const planFor = r => r.plan(chosen(r));
+const planFor = r => r.plan(chosen(r)), itemsFor = r => r.items(chosen(r));
 
 // The dinner being cooked: {recipe, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
 // frames is how many its plan has, because a dinner can't be carried on if the recipe was changed since.
@@ -515,7 +515,7 @@ function homePage(plan, part) {
 
 const isTicked = item => item.id in have && (item.group !== "fresh" || Date.now() - have[item.id] < FRESH_TICK_LASTS);
 function shopPage() {
-  const buy = recipe.items.filter(item => item.photo), count = buy.filter(item => !isTicked(item)).length;
+  const items = itemsFor(recipe), buy = items.filter(item => item.photo), count = buy.filter(item => !isTicked(item)).length;
   const press = item => `data-act="tick" data-item="${item.id}" aria-pressed="${isTicked(item)}"`;
   $("#app").innerHTML = `<main class="page shop">
     <header><div><p class="sign">${planFor(recipe).title}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
@@ -523,7 +523,7 @@ function shopPage() {
     <h2 class="sign">If they don't have it</h2>
     ${list(buy.filter(item => item.or).map(item => [item.name + ":", item.or]))}
     <h2 class="sign">Check at home before you go</h2>
-    <div class="cupboard">${recipe.items.filter(item => !item.photo).map(item => `<button ${press(item)}>${isTicked(item) ? "✓ " : ""}${item.name}</button>`).join("")}</div>
+    <div class="cupboard">${items.filter(item => !item.photo).map(item => `<button ${press(item)}>${isTicked(item) ? "✓ " : ""}${item.name}</button>`).join("")}</div>
     <div class="pair"><button class="sign" data-act="close">Back</button><button class="main sign" data-act="cook">Cook</button></div></main>`;
 }
 
@@ -603,7 +603,7 @@ const actions = {
   restart: () => { cook = null; save("cooking", null); open("cook"); },
   part: ({ part }) => part === here().page ? close() : open(part),
   tick: ({ item }) => {
-    if (isTicked(recipe.items.find(i => i.id === item))) delete have[item];
+    if (isTicked(itemsFor(recipe).find(i => i.id === item))) delete have[item];
     else have[item] = Date.now();
     save("got", have);
     const y = scrollY;

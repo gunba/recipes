@@ -5,7 +5,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 **https://gunba.github.io/recipes/**
 
 - [Steak, asparagus and mash](https://gunba.github.io/recipes/#steak)
-- [Salmon and potatoes, with asparagus or green beans](https://gunba.github.io/recipes/#salmon)
+- [Salmon and asparagus, with leftover mash or potatoes](https://gunba.github.io/recipes/#salmon)
 
 ## The design
 
@@ -52,7 +52,7 @@ Add an entry to `RECIPES` in `recipes.js`.
 | `name` | One word for the button on the front page |
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
 | `plan` | A function that takes the choices, by `id`, and returns `{title, minutes, clock, frames}`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it |
-| `items` | `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, and `or` says what to get if the shop doesn't have it. Reuse the same `id` for the same food |
+| `items` | A function that takes the choices and returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, and `or` says what to get if the shop doesn't have it. Reuse the same `id` for the same food |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
 | `flavour`, `amounts`, `portions`, `notes`, `video` | The page in words |
 
