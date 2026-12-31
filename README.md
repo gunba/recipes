@@ -11,7 +11,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 
 ## The design
 
-- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens or another side, and the steps, the times, the shopping list and the photo of the plate follow.
+- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1. The steps, the times, the shopping list and the photo of the plate follow.
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
@@ -43,7 +43,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 
 - `recipes.js` holds the parts and the recipes, `index.html` draws them, and `img/` holds the photos (`NAME.webp`, with `NAME-s.webp` for small ones). There is no build step.
 - Pushing to `main` publishes the site through GitHub Pages, usually within a couple of minutes.
-- An address is `#recipe/page`, such as `#salmon/shop`. A page is `cook`, `shop`, `words` or a part of the hour.
+- An address is `#recipe/page`, such as `#salmon/shop`. A page is `cook`, `shop`, `words`, a part of the hour, or `later` for heating up what was kept.
 - The browser remembers the recipe, the choices, the shopping list and the dinner being cooked. A dinner that has been started keeps its own choices, so that swapping a part on the front page doesn't change it. Ticks on fresh food clear themselves after two days.
 - The screen stays on while cooking. Timers only ring while the page is open.
 
@@ -54,6 +54,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `GREENS` and `SIDES`: how each one is prepared, cooked and served, its layer on the plate, what to buy, and its grams of protein, grams of fibre and Calories.
 - `SAUCES`: the same for the sauces. `addSauce` holds their steps at the pan.
 - `MEATS`: how to dry, cook and check the steak, the salmon and the chicken. The minutes for each thickness are above it.
+- `BURGERS`: how many burgers to make. The second one can be for the fridge, for somebody else, or for the same bun.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
 Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
@@ -65,16 +66,16 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | Field | What it holds |
 | --- | --- |
 | `name` | One or two words for the button on the front page |
-| `slots` | The options for each part that can be swapped: `sauce`, `greens`, `side` |
+| `slots` | The options for each part that can be swapped: `sauce`, `greens`, `side`, or `burgers` for how many |
 | `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
-| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it |
+| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, as `{id, photo, name, how}`. The front page links to it |
 | `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
 | `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
 | `flavour`, `small`, `notes`, `video` | The page in words. `flavour` is a function, and `small` says what to do for a small dinner |
 
-`title` is a list: the name of the dish, then its parts, such as `["Steak", {slot: "sauce"}, {slot: "greens"}]`.
+`title` is a list: the name of the dish, then its parts, such as `["Steak", {slot: "sauce"}, {slot: "greens"}]`. The name can be a slot too, such as `{slot: "burgers"}`.
 
 `schedule` works out the clock from the minutes that each frame takes (`takes`) and the timers that it waits for. A frame or a cue with a `spot` starts a new photo on the clock. `spot` is its name, or `{id, name, photo}`, with `frames` or `how` when the frames that follow don't explain it. The last one is the finished plate. When two photos would be too close, the second one joins the first.
 
@@ -142,7 +143,8 @@ Stroganoff, butter chicken and burger
 
 - Beef stroganoff: [RecipeTin Eats](https://www.recipetineats.com/beef-stroganoff/)
 - Butter chicken: [RecipeTin Eats](https://www.recipetineats.com/butter-chicken/), and [Patak's](https://www.pataks.com.au/recipes/anjalis-ultimate-butter-chicken) for making it from a jar of paste
-- Burgers: [RecipeTin Eats](https://www.recipetineats.com/hamburger-recipe/)
+- Burgers: [RecipeTin Eats](https://www.recipetineats.com/hamburger-recipe/). Two at once have to be narrower to fit in the pan, so they are 1.5 cm thick, which takes [about 4 minutes on each side](https://www.yumsto.com/en/articles/ground-meat-in-a-pan-how-long-to-fry-burgers-patties-and-meat-for-sauce).
+- Keeping a cooked burger and heating it up: [USDA](https://ask.usda.gov/s/article/Can-I-refrigerate-or-freeze-leftover-cooked-hamburgers) and [Let's Foodie](https://letsfoodie.com/how-to-reheat-burgers)
 
 Only the steak and the salmon have been cooked from this page so far. The times for everything else come from these recipes and the heat model.
 

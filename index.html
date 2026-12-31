@@ -102,8 +102,9 @@
   }
   .pair { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
   .pair > * { min-height: 64px; font-size: 1.75rem; line-height: 1; }
+  .pair > :only-child { grid-column: 1 / -1; }
   .links { text-align: center; }
-  .links > * { background: none; border: 0; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--muted); }
+  .links > * { background: none; border: 0; min-height: 44px; padding: 10px 9px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--muted); }
 
   /* Shopping: tap a picture when it is in the basket */
   .shop header { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
@@ -300,8 +301,8 @@ const pick = (r, id, value) => { choices[r.id] = { ...choices[r.id], [id]: value
 
 // The name of a dinner, such as "Steak with garlic butter, asparagus & mash". show writes one part, with the comma that comes after it.
 function titleOf(plan, all, show = (part, comma) => part.word + comma) {
-  const [name, ...parts] = plan.title, words = parts.map(part => part.slot ? { slot: part.slot, word: SLOTS[part.slot].from[all[part.slot]].word } : { word: part }).filter(part => part.word);
-  return name + words.map((part, i) => (i === 0 ? " with " : i === words.length - 1 ? " & " : " ") + show(part, i < words.length - 2 ? "," : "")).join("");
+  const [name, ...parts] = plan.title.map(part => part.slot ? { slot: part.slot, word: SLOTS[part.slot].from[all[part.slot]].word } : { word: part }).filter(part => part.word);
+  return show(name, "") + parts.map((part, i) => (i === 0 ? " with " : i === parts.length - 1 ? " & " : " ") + show(part, i < parts.length - 2 ? "," : "")).join("");
 }
 
 // The dinner being cooked: {recipe, choices, frames, frame, timers: {id: {ends, minutes, photo, rings, told}}, run, seen}.
@@ -536,12 +537,13 @@ function homePage(plan, part) {
       <button class="centre" data-act="part" data-part="${(part ?? last).id}" aria-label="${part ? "Close" : last.name}">${thumb((part ?? last).photo, "")}</button></div>`;
   if (part) {
     const frames = part.how ? [part] : (part.frames ?? [part.id]).map(id => plan.frames.find(f => f.id === id));
-    const next = plan.clock[plan.clock.indexOf(part) + 1], title = `<p class="caption sign"><b>${part.at ? part.at + " min" : "Start"}</b> ${part.name}</p>`;
+    const later = part === plan.later, next = !later && plan.clock[plan.clock.indexOf(part) + 1];
+    const title = `<p class="caption sign"><b>${later ? "Later" : part.at ? part.at + " min" : "Start"}</b> ${part.name}</p>`;
     $("#app").innerHTML = `<main class="page home picked">${dial}
       <div class="part">${frames.length > 1 ? title : ""}${frames.map(f => `<section>${knob(f.heat)}${f.size ? size(f.size) : ""}
         ${frames.length > 1 ? `<h2 class="sign">${thumb(f.photo)}${f.do}</h2>` : title}${steps(f.how)}${list(f.wrong, "?")}</section>`).join("")}</div>
       <div class="pair ends"><button class="sign" data-act="close">Close</button>${next
-        ? `<button class="main sign" data-act="part" data-part="${next.id}">Next</button>` : '<button class="main sign" data-act="cook">Cook</button>'}</div></main>`;
+        ? `<button class="main sign" data-act="part" data-part="${next.id}">Next</button>` : later ? "" : '<button class="main sign" data-act="cook">Cook</button>'}</div></main>`;
     return;
   }
   const eat = new Date(Date.now() + plan.minutes * 60e3).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
@@ -555,7 +557,7 @@ function homePage(plan, part) {
     <div class="room">${dial}</div>
     <div><p class="caption sign">${caption}</p><p class="hint">Swap a yellow word. Tap a photo to see how.</p></div>
     <div><div class="pair"><button class="sign" data-act="open" data-page="shop">Shop</button><button class="main sign" data-act="cook">${cook ? "Carry on" : "Cook"}</button></div>
-      <div class="links"><button data-act="open" data-page="words">Read it in words</button>${cook ? `<button data-act="restart">${same ? "Start again" : "Cook this instead"}</button>` : ""}</div></div></main>`;
+      <div class="links"><button data-act="open" data-page="words">Read it in words</button>${plan.later ? `<button data-act="part" data-part="later">${plan.later.name}</button>` : ""}${cook ? `<button data-act="restart">${same ? "Start again" : "Cook this instead"}</button>` : ""}</div></div></main>`;
   const tabs = $(".tabs"), tab = $(".tabs [aria-pressed=true]");
   tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
 }
@@ -564,7 +566,7 @@ function homePage(plan, part) {
 function swapSheet(slot) {
   const now = chosen(recipe);
   const note = (id, { food, means }) => means ?? [slot === "side" && recipe.plan({ ...now, side: id }).minutes + " min", food[1] && food[1] + " g fibre"].filter(Boolean).join("<br>");
-  $("#sheet").innerHTML = `<h2 class="sign">${{ sauce: "Which sauce?", greens: "Which greens?", side: "What on the side?" }[slot]}</h2><div class="goods options">${recipe.slots[slot].map(id => {
+  $("#sheet").innerHTML = `<h2 class="sign">${SLOTS[slot].ask}</h2><div class="goods options">${recipe.slots[slot].map(id => {
     const part = SLOTS[slot].from[id];
     return `<button data-act="choose" data-slot="${slot}" data-option="${id}" aria-pressed="${id === now[slot]}"><div class="disc"><div class="food">${picture(part.photo ?? "plate")}</div>${rim()}</div><span class="sign">${part.name}</span><span class="muted">${note(id, part)}</span></button>`;
   }).join("")}</div>`;
@@ -610,6 +612,7 @@ function wordsPage(plan) {
     ${plan.frames.filter(f => f.how || f.run).map(f => `<h3>${f.do}</h3>${f.run
       ? `<table><tbody>${f.run.cues.map(cue => `<tr><td>${clock(cue.at)}</td><td><b>${cue.do}${/[.?!]$/.test(cue.do) ? "" : "."}</b> ${cue.more}</td></tr>`).join("")}</tbody></table>`
       : steps(f.how)}${list(f.wrong, "?")}`).join("")}
+    ${plan.later ? `<h3>${plan.later.name}</h3>${steps(plan.later.how)}` : ""}
     <h2 class="sign">Not very hungry?</h2><p>${recipe.small}</p>
     <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead><tbody>${[["The whole plate", ...portion(1)], ["Half of it", ...portion(.5)]].map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
     <p class="muted">Estimates from the Australian Food Composition Database.</p>
@@ -636,7 +639,7 @@ const close = () => opened ? history.back() : location.replace("#" + recipe.id);
 
 function route() {
   const was = recipe, hadClock = $(".dial"), hadPart = !!$(".picked");
-  const { page, recipe: now } = here(), plan = planFor(now), part = plan.clock.find(p => p.id === page);
+  const { page, recipe: now } = here(), plan = planFor(now), part = [...plan.clock, plan.later].find(p => p?.id === page);
   recipe = now;
   save("recipe", recipe.id);
   if ($("#sheet").open) $("#sheet").close();
