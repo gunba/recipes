@@ -102,6 +102,8 @@ Wording that has confused a first-time cook, and what to write instead:
 - Put the fix for undercooked meat in the steps, not only behind "Looks wrong?".
 - On a step that is only waiting, say that there is nothing to do.
 - Put everything that goes in the pan in the big words. Garlic that was only in the small text got missed.
+- When something gets trimmed, say how much comes off and what to do with the rest. "The dry end" of a stalk means nothing when the mushrooms are fresh.
+- When a dish is simpler than people expect, say that nothing else goes in. A burger is only mince.
 - Name the setting on the cook's own dial. "Three-quarters up" is a different heat on every cooker.
 
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges. A photo can also be a list of layers, from the bottom up. Plates are drawn that way: `plate`, then a see-through layer for each part (`on-steak`, `on-mash`, `on-asparagus`), so that every mix has a photo. Chopping boards work the same, with `board-empty` and `b-` layers.
@@ -144,9 +146,12 @@ Stroganoff, butter chicken and burger
 - Beef stroganoff: [RecipeTin Eats](https://www.recipetineats.com/beef-stroganoff/)
 - Butter chicken: [RecipeTin Eats](https://www.recipetineats.com/butter-chicken/), and [Patak's](https://www.pataks.com.au/recipes/anjalis-ultimate-butter-chicken) for making it from a jar of paste
 - Burgers: [RecipeTin Eats](https://www.recipetineats.com/hamburger-recipe/). Two at once have to be narrower to fit in the pan, so they are 1.5 cm thick, which takes [about 4 minutes on each side](https://www.yumsto.com/en/articles/ground-meat-in-a-pan-how-long-to-fry-burgers-patties-and-meat-for-sauce).
+- Nothing but beef in a burger: [Serious Eats](https://www.seriouseats.com/the-burger-labs-top-ten-tips-for-better-burgers)
+- Salting each side just before it cooks: [America's Test Kitchen](https://www.americastestkitchen.com/how-tos/6586-when-to-salt-burgers)
+- Mushrooms under the melted cheese: [America's Test Kitchen](https://www.americastestkitchen.com/recipes/16422-mushroom-and-horseradish-cheeseburgers)
 - Keeping a cooked burger and heating it up: [USDA](https://ask.usda.gov/s/article/Can-I-refrigerate-or-freeze-leftover-cooked-hamburgers) and [Let's Foodie](https://letsfoodie.com/how-to-reheat-burgers)
 
-Only the steak and the salmon have been cooked from this page so far. The times for everything else come from these recipes and the heat model.
+The steak, the salmon and the burger have been cooked from this page so far. The times for everything else come from these recipes and the heat model.
 
 All of them
 

@@ -15,7 +15,17 @@ const SEAR = ["pan", "MAX"], FRY = ["pan", "MED/MAX"], LOW = ["pan", "MED"], PAN
 /* ---------- Steps that recipes share ---------- */
 
 const GARLIC = "<b>Garlic:</b> pull 2 pieces off the bulb. Press each one under a mug until it cracks, then peel it.";
+const CHOPPED_GARLIC = GARLIC + " Cut it into tiny bits.";
+const SPROUTS = ["Garlic with green sprouts", "That's normal, and it's safe to eat. Pull the green part out, because it can taste bitter. Only throw away garlic that's soft, brown or mouldy."];
 const MUSHROOMS = "<b>Mushrooms:</b> take about 8 (150 g). Wipe off any dirt with paper towel. Don't wash them, because wet mushrooms don't brown.";
+const SLICE_MUSHROOMS = {
+  id: "slice", photo: "board-mushrooms", do: "Slice the mushrooms", size: [.7, "Slice"], takes: 4,
+  how: [
+    MUSHROOMS.replace("<b>Mushrooms:</b> take", "Take"),
+    "Trim a thin slice off the end of each stalk. Keep the rest on, because it's good to eat.",
+    "Lay the mushroom on its side and slice all of it, as thick as a pencil. Keep the fingertips of your other hand tucked in.",
+  ],
+};
 const ONION = "<b>Onion:</b> cut it in half through the hairy end. Peel one half, lay its flat side down, and cut thin slices.";
 const WASH = "Wash your hands, the knife and the board with soap, because raw meat carries germs.";
 const MELT = "Put a slice of butter and both pieces of garlic in the same pan. Wait until the butter has melted and foams.";
@@ -148,7 +158,8 @@ const GREENS = {
     item: { id: "broccoli", group: "fresh", name: "Broccoli", buy: "1 head. You need half", photo: "buy-broccoli" }, amount: "half a head of broccoli (175 g)", food: [6, 6, 50],
   },
   salad: {
-    name: "Salad leaves", word: "salad", it: "them", photo: "buy-salad", on: "on-salad",
+    name: "Salad leaves", word: "salad", it: "them", photo: "buy-salad", on: "on-salad", board: "b-salad",
+    prep: "<b>Salad leaves:</b> take 2 big handfuls, and pinch off the stalks. Rinse them and shake them dry, unless the packet says that they're washed.",
     item: { id: "salad", group: "fresh", name: "Salad leaves", buy: "1 small bag", photo: "buy-salad" }, amount: "2 big handfuls of salad leaves (50 g)", food: [1, 1, 10],
   },
   none: { name: "No greens", food: [0, 0, 0] },
@@ -619,11 +630,9 @@ const meatPlan = meat => c => {
       photo: ["board-empty", G.board, "b-garlic", "b-butter-" + uses.length, needsLemon(c) && "b-lemon"].filter(Boolean),
       labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"], ...(needsLemon(c) ? [[73, 80, "Lemon"]] : [])],
       how: [greensPrep(c), GARLIC, butterPrep(uses) + (needsLemon(c) ? " <b>Lemon:</b> cut in half. You need one half." : ""), `<b>Next to the pan:</b> ${beside}`].filter(Boolean),
+      wrong: [SPROUTS],
     },
-    ...(S.mushrooms ? [{
-      id: "slice", photo: "board-mushrooms", do: "Slice the mushrooms", size: [.7, "Slice"], takes: 4,
-      how: [MUSHROOMS.replace("<b>Mushrooms:</b> take", "Take"), "Cut off the dry end of each stalk. Lay the mushroom on its side, so that it can't roll.", "Cut slices about as thick as a pencil. Keep the fingertips of your other hand tucked in."],
-    }] : []),
+    ...(S.mushrooms ? [SLICE_MUSHROOMS] : []),
     ...(soy ? [{
       id: "mix", photo: "mug-soy", do: "Mix the sauce", takes: 2,
       how: ["Put 2 tablespoons of honey and 1 tablespoon of soy sauce in a mug.", "Squeeze in a little lemon, about 2 teaspoons. Catch the pips in your other hand.", "Stir until it's all one colour. Put the mug next to the pan."],
@@ -650,7 +659,7 @@ const meatPlan = meat => c => {
   const serve = (part, frame) => { has[part] = true; plates.push({ takes: 1, ...frame, photo: layers(has) }); };
   if (D.serve) serve("side", { id: "plate-side", do: `${SIDE_NAMES[c.side]} ${placed || greensDone ? "beside it" : "first"}`, how: [...(placed ? [M.placed(c)] : []), ...D.serve] });
   if (G.on && !greensDone) serve("greens", { id: "plate-greens", do: `${G.name} ${D.serve || placed ? "beside it" : "first"}`, how: c.greens === "salad"
-    ? ["Take 2 big handfuls of leaves. If the packet doesn't say that they're washed, rinse them and shake them dry.", "Put them in the space that's left. Add a little oil, a squeeze of lemon and a pinch of salt."]
+    ? ["Put them in the space that's left.", "Add a little oil, a squeeze of lemon and a pinch of salt."]
     : fried ? [`Put ${G.it} in the space that's left. Leave the butter in the pan, because it's your sauce.`, ...(steak ? [`Squeeze half the lemon over ${G.it}. Catch the pips in your other hand.`] : [])]
     : ["Take the plate off the bowl, away from you, because the steam is hot. Tip the water out.", `Push a fork into the thickest piece. If it's still hard, give ${G.it} another minute in the microwave.`, `Put ${G.it} in the space that's left, with a pinch of salt.`] });
   if (steak) serve("meat", M.slices(c));
@@ -714,10 +723,7 @@ const boardOf = (c, butter, lemon) => ["board-empty", GREENS[c.greens].board, "b
 // people is for a dinner on 2 plates
 function greensOn(c, people) {
   const { name, it } = GREENS[c.greens], put = people ? `Share ${it} between the 2 plates` : `Put ${it} in the space that's left`;
-  return { id: "plate-greens", do: `${name} beside it`, how: c.greens === "salad" ? [
-    `Take ${people ? 4 : 2} big handfuls of leaves. If the packet doesn't say that they're washed, rinse them and shake them dry.`,
-    put + ". Add a little oil, a squeeze of lemon and a pinch of salt.",
-  ] : [
+  return { id: "plate-greens", do: `${name} beside it`, how: c.greens === "salad" ? [put + ".", "Add a little oil, a squeeze of lemon and a pinch of salt."] : [
     "Take the plate off the bowl, away from you, because the steam is hot. Tip the water out.",
     `Push a fork into the thickest piece. If it's still hard, give ${it} another minute in the microwave.`,
     put + ", with a pinch of salt.",
@@ -733,7 +739,7 @@ function stroganoffPlan(c) {
     WASH,
   ] };
   const slice = { id: "slice", photo: "board-mushrooms-onion", do: "Slice the mushrooms and onion", takes: 6, how: [
-    MUSHROOMS + " Cut them into slices as thick as a pencil.",
+    MUSHROOMS + " Slice them as thick as a pencil, stalks too.",
     ONION,
     "Keep the fingertips of your other hand tucked in.",
   ] };
@@ -744,7 +750,7 @@ function stroganoffPlan(c) {
       GARLIC + " " + butterPrep(uses),
       "<b>Stock:</b> stir half a beef stock cube into three-quarters of a mug of hot water.",
       "<b>Next to the pan:</b> flour, sour cream, mustard, a wooden spoon, the pan's lid, and a clean plate for the beef.",
-    ].filter(Boolean) };
+    ].filter(Boolean), wrong: [SPROUTS] };
   const run = timeline(SEAR, add => {
     add(60, { photo: "pan-strips-1", do: "Beef in. Don't touch it", more: "Spread the strips out flat, away from you, so that the oil can't splash you. Leave them for a minute, so that they brown." });
     add(45, { photo: "pan-strips-2", do: "Turn the strips over", more: "Use the wooden spoon. It doesn't matter if you miss a few." });
@@ -856,7 +862,7 @@ const SECOND_BURGER = {
   id: "later", photo: "box-burger", name: "Heat the second one", how: [
     "Put the burger and its mushrooms on a plate. Cover them with a microwave cover or some paper towel.",
     "Microwave them on full power for 1 minute. On many microwaves, that's 2 presses of +30s.",
-    "Turn the burger over, put a slice of cheese on it, and cover it again. Give it 30 seconds more.",
+    "Turn the burger over, spoon the mushrooms onto it, and lay a slice of cheese over them. Cover it again, and give it 30 seconds more.",
     "It should be steaming hot in the middle. If it isn't, give it another 30 seconds.",
     "Toast the bun in a toaster, or warm it in the microwave for 10 seconds. Then build the burger like the first one.",
   ],
@@ -865,74 +871,82 @@ const SECOND_BURGER = {
 function burgerPlan(c) {
   const D = SIDES[c.side], G = GREENS[c.greens], greens = greensJob(c), uses = [D.butter, "the mushrooms"].filter(Boolean);
   const two = c.burgers !== "one", later = c.burgers === "later", people = c.burgers === "people";
-  const it = two ? "them" : "it", the = two ? "the burgers" : "the burger", check = `Lift ${two ? "the thicker one" : "it"} onto a plate and cut into the middle. It should be brown all the way through`;
-  // Two only fit in the pan if they're no wider than the bun. That makes them thicker, so they take longer, and the cheese goes on later.
+  const it = two ? "them" : "it", the = two ? "the burgers" : "the burger", patties = two ? "pan-patties-" : "pan-patty-", done = patties + (later ? 4 : 3);
+  const check = `Lift ${later ? "the plain one" : two ? "the thicker one" : "it"} onto a plate and cut into the middle. It should be brown all the way through`;
+  const SEASON = `Sprinkle a pinch of salt and some pepper on ${two ? "each one" : "it"}`;
+  // Two only fit in the pan if they're no wider than the bun. That makes them thicker, so they take longer.
+  // The salt goes on just before each side cooks, because salted mince goes wet and springy when it waits.
   const run = timeline(SEAR, add => {
     add(60, { photo: "pan-mushrooms-1", do: "Mushrooms in", more: "Lay them down away from you, so that the oil can't splash you. Spread them out flat." });
     add(120, host(greens, { photo: "pan-mushrooms-1", do: "Leave them alone", more: "They only go brown if you don't stir." }, "Leave the mushrooms alone, so that they brown."));
     add(120, { photo: "pan-mushrooms-1", heat: FRY, do: "Stir them. Dial down", more: `They let out some water, which is normal. ${capital(TURN_DOWN)}.` });
-    add(75, { photo: "pan-mushrooms-2", do: "Butter and garlic in", more: "Add a big pinch of salt too. Stir until the mushrooms are brown and shiny." });
-    add(30, { photo: "bowl-mushrooms", do: "Mushrooms out", more: "Put them in a small bowl, with a plate on top to keep them warm. Leave the butter in the pan." });
+    add(75, { photo: "pan-mushrooms-2", do: "Butter and garlic in", more: "Add a big pinch of salt too. Keep stirring, until the mushrooms are shiny and the garlic is golden." });
+    add(30, { photo: "bowl-mushrooms", do: "Mushrooms out", more: "Put them in a small bowl with the bits of garlic, and a plate on top to keep them warm. Leave the butter in the pan." });
     add(60, { photo: "pan-buns", do: people ? "First bun in, cut side down" : "Bun in, cut side down", more: "Lay both halves in the garlic butter. Look underneath after 30 seconds. They should be golden." });
     if (people) add(60, { photo: "pan-buns", do: "Swap in the second bun", more: "Put the first one on a dinner plate. Melt the thin slice of butter in the pan, and lay the second bun in it, cut side down." });
     add(20, { photo: "pan-buns", heat: SEAR, do: "Bun out. Dial to MAX", more: `Put it on ${people ? "the other" : "your dinner"} plate, with the toasted sides up.` });
-    add(110, host(D.wave, { photo: "pan-oil", do: "A teaspoon of oil in", more: "Leave the pan to get hot again for about 2 minutes. The oil should shimmer." }, "Then put a teaspoon of oil in the pan, and let it get hot."));
-    const spot = { id: "burger", name: "Cook " + the, photo: two ? later ? "pan-patties-4" : "pan-patties-3" : "pan-patty-2", how: [
+    add(30, { photo: "pan-oil", do: "A teaspoon of oil in", more: "The pan needs about 2 minutes to get hot again." });
+    const spot = { id: "burger", name: "Cook " + the, photo: done, how: [
       "Turn the dial up to MAX, add a teaspoon of oil, and give the pan 2 minutes to get hot again.",
-      ...(two ? ["Cook the burgers for 4 minutes without pressing. Then flip them, and put the lid on for 2 minutes.",
-        later ? "Put a slice of cheese on yours, and the lid back on for 2 more minutes. The other one gets its cheese when you heat it up." : "Put a slice of cheese on each one, and the lid back on for 2 more minutes."]
-        : ["Cook the burger for 3 minutes without pressing. Then flip it, put the cheese on, and put the lid on for 2 minutes."]),
+      `Put a pinch of salt and some pepper on top of ${the}. Lay ${it} in the pan, salty side down, and leave ${it} for ${two ? 4 : 3} minutes. Then salt the ${two ? "tops" : "top"}.`,
+      two ? `Flip them, and put the lid on for 2 minutes. Then spoon the mushrooms onto ${later ? "yours" : "them"} and lay cheese on top. Put the lid back on for 1½ more minutes.`
+        : "Flip it, spoon the mushrooms onto it and lay the cheese on top. Then put the lid on for 1½ minutes.",
       check + ", with no pink, because mince has germs all through it.",
       "Turn the pan off at the wall.",
     ] };
+    add(80, { photo: two ? "board-patties" : "board-patty", do: "Salt " + the, more: SEASON + ". By the end of this, the oil should shimmer.", spot });
+    add(40, { photo: patties + 0, do: `${two ? "Burgers" : "Burger"} in, salty side down`, more: `Lay ${it} down away from you${two ? ", with a small gap between them" : ""}. Don't press ${it}, because that squeezes the juice out.` });
+    add(two ? 130 : 80, { photo: patties + 0, do: `Leave ${it}. Wash your hands`, more: "Wash the board too, with soap, because raw mince carries germs. " + (two ? "The burgers only go brown if you don't move them." : "The burger only goes brown if you don't move it.") });
+    add(two ? 60 : 50, { photo: patties + 1, do: two ? "Salt the tops" : "Salt the top", more: SEASON + ", without touching the meat." });
+    const flip = `Slide the egg flip underneath and turn ${two ? "them over, one at a time. They" : "it over. It"} should be deep brown, like this.`;
+    const melt = "Then put the lid on, so that the cheese melts.", middle = { photo: "pan-lid", do: "Leave the lid on", more: "It keeps the heat in, so that the middle cooks through." };
     if (two) {
-      add(230, { photo: "pan-patties-1", do: "Burgers in. Don't press", more: "Lay them down away from you, with a small gap between them. Leave them for 4 minutes, so that they brown. Pressing squeezes the juice out.", spot });
-      add(30, { flip: true, photo: "pan-patties-2", do: "Flip both", more: "Slide the egg flip underneath and turn them over, one at a time. The side that's up now should be deep brown, like this." });
-      add(120, { photo: "pan-lid", do: "Lid on", more: "The lid keeps the heat in, so that the middle cooks through." });
-      add(90, { photo: spot.photo, do: `Cheese on ${later ? "yours" : "both"}. Lid back on`, more: "Lift the lid away from you, because the steam is hot. " + (later ? "Put a slice on one burger. The other one gets its cheese when you heat it up." : "Put a slice on each burger.") });
+      add(30, { flip: true, photo: patties + 2, do: "Flip both. Lid on", more: flip + " Then put the lid on." });
+      add(120, host(D.wave, middle, "Leave the lid on the burgers."));
+      add(90, { photo: done, do: "Mushrooms, cheese, lid on", more: later ? "Lift the lid away from you. Spoon half of the mushrooms onto the thinner burger, and lay a slice of cheese over them. The other burger stays plain for now."
+        : "Lift the lid away from you. Spoon half of the mushrooms onto each burger, and lay a slice of cheese over them. " + melt });
     } else {
-      add(170, { photo: "pan-patty-1", do: "Burger in. Don't press", more: "Lay it down away from you. Leave it for 3 minutes, so that it browns. Pressing squeezes the juice out.", spot });
-      add(30, { flip: true, photo: "pan-patty-2", do: "Flip it. Cheese on", more: "Slide the egg flip underneath and turn it over. Put a slice of cheese on top." });
-      add(90, { photo: "pan-lid", do: "Lid on", more: "The cheese melts, and the middle cooks through." });
+      add(30, { flip: true, photo: patties + 2, do: "Flip it", more: flip });
+      add(30, { photo: done, do: "Mushrooms, cheese, lid on", more: "Spoon on as many mushrooms as fit, and lay a slice of cheese over them. " + melt });
+      add(60, host(D.wave, middle, "Leave the lid on the burger."));
     }
-    add(40, { photo: spot.photo, heat: PAN_OFF, again: { photo: spot.photo, heat: SEAR }, do: `${two ? "Are they" : "Is it"} done? Pan off`, more: check + ". If it's still pink, put it back and press +1 min. If not, turn the pan off at the wall." });
+    add(40, { photo: done, heat: PAN_OFF, again: { photo: done, heat: SEAR }, do: `${two ? "Are they" : "Is it"} done? Pan off`, more: check + ". If it's still pink, put it back and press +1 min. If not, turn the pan off at the wall." });
   });
   const dinner = inOrder(c, {
     title: [{ slot: "burgers" }, "garlic mushrooms", { slot: "greens" }, { slot: "side" }],
     ask: c.greens === "asparagus" ? [{ photo: "buy-asparagus", do: "What did you get?", more: "Tap this until it matches.", choices: ["stalks"], prompt: "Tap up here when it's right", takes: 1 }] : [],
     chop: [
-      { id: "slice", photo: "board-mushrooms", do: "Slice the mushrooms", size: [.7, "Slice"], takes: 4, how: [
-        MUSHROOMS.replace("<b>Mushrooms:</b> take", "Take"), "Cut off the dry end of each stalk. Lay the mushroom on its side, so that it can't roll.", "Cut slices about as thick as a pencil. Keep the fingertips of your other hand tucked in."] },
-      { id: "ready", photo: boardOf(c, uses.length + people, c.greens === "salad"), do: "Get the rest ready", takes: 4, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
-        greensPrep(c),
-        GARLIC,
+      SLICE_MUSHROOMS,
+      { id: "ready", photo: boardOf(c, uses.length + people, c.greens === "salad").map(layer => layer === "b-garlic" ? "b-garlic-chopped" : layer), do: "Get the rest ready", takes: 6, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
+        greensPrep(c)?.replace("2 big", people ? "4 big" : "2 big"),
+        CHOPPED_GARLIC,
         butterPrep(uses) + (people ? " Cut a thin one too, for the second bun." : "") + (c.greens === "salad" ? " <b>Lemon:</b> cut in half. You need one half." : ""),
-        `<b>Next to the pan:</b> ${people ? "2 buns" : "one bun"}, cut in half, the cheese, a plastic egg flip, a wooden spoon, the pan's lid, a small bowl and ${people ? "2 dinner plates" : "your dinner plate"}.`,
-      ].filter(Boolean) },
-      { id: "patty", photo: two ? "board-patties" : "board-patty", do: two ? "Make 2 burgers" : "Make the burger", size: [two ? 1.5 : 1, "Thick"], takes: 5, how: [
-        two ? "Roll half of a 500 g packet of mince into 2 balls." : "Roll a quarter of a 500 g packet of mince into a ball.",
-        two ? "Press them flat, 1.5 cm thick and as wide as the bun, so that both fit in the pan." : "Press it flat on the board, 1 cm thick and a bit wider than the bun, because it shrinks.",
+        `<b>Next to the pan:</b> ${people ? "2 buns" : "one bun"}, cut in half, the cheese, salt, pepper, a plastic egg flip, a wooden spoon, the pan's lid, a small bowl and ${people ? "2 dinner plates" : "your dinner plate"}.`,
+      ].filter(Boolean), wrong: [SPROUTS] },
+      { id: "patty", photo: two ? "board-patties-0" : "board-patty-0", do: two ? "Make 2 burgers" : "Make the burger", size: [two ? 1.5 : 1, "Thick"], takes: 5, how: [
+        `Roll ${two ? "half of a 500 g packet of mince into 2 balls" : "a quarter of a 500 g packet of mince into a ball"}. Nothing else goes in.`,
+        two ? "Press them flat, 1.5 cm thick and as wide as the bun, so that both fit in the pan." : "Press it flat, 1 cm thick and a bit wider than the bun, because it shrinks.",
         `Press a small dip into the middle, so that ${two ? "they don't" : "it doesn't"} puff up.`,
-        two ? "Sprinkle salt and pepper on both sides: 1 big pinch of salt each." : "Sprinkle both sides with pepper and 1 big pinch of salt.",
         "Wash your hands with soap, because raw meat carries germs.",
+        "Put the rest of the mince in the fridge. Cook or freeze it within 2 days.",
       ] },
     ],
     next: { id: "mushrooms", photo: "pan-mushrooms-2", do: "What happens next", prompt: "Tap when you've read it", takes: 1, part: { id: "mushrooms", name: "Cook the mushrooms", photo: "pan-mushrooms-2" }, how: [
       `When the mushrooms go in, this page runs by itself for ${Math.round(run.seconds / 60)} minutes. It beeps when there's something to do.`,
       "The mushrooms brown first, for about 6 minutes. The butter and garlic go in at the end.",
       people ? "The buns toast in the same pan, one after the other." : "The bun toasts in the butter that's left." + (later ? " The second one stays in its packet." : ""),
-      `Then the pan goes back up to MAX for ${the}: ${two ? "4 minutes, flip, then 4 more minutes with the lid on. The cheese goes on halfway through that." : "3 minutes, flip, cheese on, lid on, 2 more minutes."}`,
+      `Then the pan goes back up to MAX for ${the}. ${two ? "They get about 4 minutes" : "It gets about 3 minutes"} on each side. The mushrooms and cheese go on near the end.`,
     ] },
-    first: [], goes: "mushrooms go", run, wrong: [WET_MUSHROOMS, ["Still pink in the middle", `Put ${it} back for another minute with the lid on. Unlike steak, mince has to be cooked all the way through.`],
+    first: [], goes: "mushrooms go", run, wrong: [WET_MUSHROOMS, ["Garlic going brown", "Take the mushrooms out straight away. Burnt garlic is bitter."],
+      ["Still pink in the middle", `Put ${it} back for another minute with the lid on. Unlike steak, mince has to be cooked all the way through.`],
       ...(two ? [["They don't both fit", "Push them close together. They shrink in the first few minutes."]] : []),
       ["Burger puffing up", "That's fine. Don't press it, because that squeezes the juice out."], BLACK_BUTTER],
     plates: servings({ side: D.on, greens: G.on, main: "on-burger" }, [
       ["main", { id: "plate-build", photo: "burger-open", do: people ? "Build the burgers" : "Build the burger", how: [
-        `Spread some sauce on the bottom half of ${people ? "each" : "the"} bun. Tomato sauce, mustard and mayonnaise all work.`,
-        ...(c.greens === "salad" ? [`Put a few salad leaves on ${people ? "each one" : "it"}.`] : []),
-        { one: "Put the burger on, with the melted cheese on top.", later: "Put the burger with the cheese on it.", people: "Put a burger on each one, with the cheese on top.", double: "Put both burgers on, one on top of the other." }[c.burgers],
-        later ? "Spoon on half of the garlic mushrooms, and put the top on. The other half is for the second burger." : people ? "Share the garlic mushrooms between them. Then put the tops on."
-          : "Spoon on the garlic mushrooms, as many as fit. The rest go on the plate. Then put the top on.",
+        `Put some sauce on the bottom half of ${people ? "each" : "the"} bun, and spread it. A little each of mayonnaise, tomato sauce and mustard is best, but any one of them works.`,
+        ...(c.greens === "salad" ? [`Put a few of the salad leaves on ${people ? "each one" : "it"}.`] : []),
+        { one: "Put the burger on it, then the top of the bun. The rest of the mushrooms go on the plate.", later: "Put the cheesy burger on it, then the top of the bun.",
+          people: "Put a burger on each one, then the tops of the buns.", double: "Put both burgers on it, one on top of the other, then the top of the bun." }[c.burgers],
       ] }],
       D.serve && ["side", { id: "plate-side", do: SIDE_NAMES[c.side] + " beside it", how: [D.serve[0], people ? `Share the ${D.word.replace("leftover ", "")} between the 2 plates.` : D.plain ?? D.serve[1]] }],
       G.on && ["greens", greensOn(c, people)],
@@ -1132,20 +1146,22 @@ const RECIPES = [
       { id: "buns", group: "fresh", name: "Burger buns", buy: `${twoBuns(c) ? 2 : 1}, or the smallest packet. Wholemeal has more fibre`, photo: "buy-buns", or: "Any soft roll. Spare buns freeze well." },
       { id: "cheese", group: "fresh", name: "Cheese slices", buy: "Smallest packet", photo: "buy-cheese", or: "Any cheese that melts, sliced thinly." },
       { ...MUSHROOM_ITEM },
-    ], [], [{ id: "flip", group: "home", name: "Plastic egg flip" }, { id: "sauce", group: "home", name: "Tomato sauce, mustard or mayonnaise" },
+    ], [], [{ id: "flip", group: "home", name: "Plastic egg flip" }, { id: "sauce", group: "home", name: "Mayonnaise, tomato sauce and mustard, or just one" },
       ...(c.burgers === "later" ? [{ id: "box", group: "home", name: "Container with a lid" }] : [])]),
     amounts: c => dishAmounts(c, ...(c.burgers === "one" ? ["125 g of beef mince", "1 slice of cheese"] : ["250 g of beef mince", "2 slices of cheese"]), twoBuns(c) ? "2 burger buns" : "1 burger bun",
-      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), "2 garlic cloves"),
+      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), "2 garlic cloves", "a little mayonnaise, tomato sauce and mustard"),
     food: c => total([[42, 6, 590], c.burgers === "double" ? [32, 0, 275] : [0, 0, 0], ...[GREENS[c.greens], SIDES[c.side]].map(({ food }) => food.map(n => c.burgers === "people" ? n / 2 : n))]),
     flavour: () => [
-      ["Handle the mince as little as you can.", "Squeezing and kneading it makes a tough burger."],
-      ["Only salt the outside.", "Salt mixed into mince makes it rubbery, like a sausage."],
+      ["Use nothing but mince.", "Egg, breadcrumbs and onion make it softer and denser, like a rissole. Shape it gently, because squeezing it makes a tough burger."],
+      ["Salt the outside, just before it cooks.", "Salt that's mixed in, or that waits on the mince, makes it springy like a sausage."],
       ["Get the pan as hot as it goes.", "That gives you the brown crust, which is most of the flavour."],
+      ["Put the mushrooms under the cheese.", "The melted cheese holds them in place, and they get hot again."],
       ["Toast the bun in the garlic butter.", "It tastes better, and it doesn't go soggy."],
     ],
     small: "One burger is a small dinner already. Leave the side out.",
     notes: [
       ["Is it done?", "Cut into the middle. It should be brown all the way through, with no pink. With a thermometer, that is 71°C. A steak can be pink inside, but mince can't, because its germs are mixed all the way through."],
+      ["Want more flavour in the meat?", "Mix some Worcestershire sauce into the mince before you shape it: 1 teaspoon for each burger."],
       ["The rest of the mince", "Press it into more burgers, put baking paper between them, and freeze them for up to 3 months. Move one to the fridge the night before. Raw mince only lasts 2 days in the fridge."],
       WASHING_UP,
     ],
