@@ -15,9 +15,11 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
-- **The time at the pan runs by itself.** One tap starts it as the food goes in. Each change comes with a new photo, a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **The time at the pan runs by itself.** One tap starts it, and then the food goes in. Each change comes with a new photo, a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
+- **The next step is there before its turn.** While one step runs, the one after it is written out underneath, with the time that's left. The whole list can be read while the pan heats up. Everywhere else, a small line says what comes next.
 - **It works with what the shop had.** The cook says what they bought: one or two pieces, how thick, with or without fat or skin. The steps and times follow.
 - **Lengths are drawn at real size**, so that you can hold a steak or a chunk of potato against the screen.
+- **It ends with the washing up.** The last screen says how to clean the cookers and what to do with the rest of the food. A dinner that leaves something has a page about heating it up.
 - **Nothing is assumed.** The words say what to do with your hands, how long it takes, how to tell that it has worked, and what to do if it hasn't. A cooking word is only used if the page also explains it.
 - **The dials are drawn as they look on the cookers**, turned to the right setting, because "medium heat" means nothing the first time.
 
@@ -57,7 +59,9 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `BURGERS`: how many burgers to make. The second one can be for the fridge, for somebody else, or for the same bun.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
-Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
+Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
+
+Vegetables are cut first and raw meat last, while the pan heats up. Then nothing else touches its board, and the salt has no time to draw out water. Sauces are measured before the pan is on, so that they only have to be tipped in.
 
 ## Adding a recipe
 
@@ -69,7 +73,7 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | `slots` | The options for each part that can be swapped: `sauce`, `greens`, `side`, or `burgers` for how many |
 | `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
-| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, as `{id, photo, name, how}`. The front page links to it |
+| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |
 | `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
 | `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
@@ -86,12 +90,13 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 - `size`: a length in centimetres and its name, drawn at real size.
 - `labels`: text placed on the photo, as percentages across and down. Small photos hide it.
 - `more`: a sentence under the big words, for frames without steps.
+- `ahead`: a button that lists every step at the pan.
 - `wrong`: what it might look like instead, and the fix.
 - `onArrive`, `onLeave`: a timer that starts in the corner. With `rings: true` it rings when it ends, and a tap on it leads to the frame that uses it.
 - `waits`: the id of a timer to wait for. It rings when the timer ends, and the frame is skipped if that has already happened.
 - `uses`: the id of a timer that this frame takes out of the corner.
 - `takes`, `spot`: for `schedule`, above.
-- `run`: the time at the pan, made with `timeline`. A cue has `photo`, `do`, `more` and `heat`. `again` is the photo and heat to show instead when the cook asks for another minute.
+- `run`: the time at the pan, made with `timeline`. A cue has `photo`, `do`, `more` and `heat`. `again` is the photo and heat to show instead when the cook asks for another minute. Each cue is also shown as the next step while the one before it runs, so it has to make sense on its own.
 
 Wording that has confused a first-time cook, and what to write instead:
 
@@ -105,6 +110,10 @@ Wording that has confused a first-time cook, and what to write instead:
 - When something gets trimmed, say how much comes off and what to do with the rest. "The dry end" of a stalk means nothing when the mushrooms are fresh.
 - When a dish is simpler than people expect, say that nothing else goes in. A burger is only mince.
 - Name the setting on the cook's own dial. "Three-quarters up" is a different heat on every cooker.
+- Reading takes time too. A step with a clock gets one job in about 25 words, and at least 30 seconds if there's something to do. Checking the food and turning the pan off are two steps.
+- Say where each thing goes when it's cut, so that the board is free for the next one.
+- Say when to wash hands: after raw meat, and before the fridge, the oil bottle or the phone.
+- Say which bowl goes in the microwave, for how long, and how many presses of +30s that is. When it holds the greens already, say to take them out first.
 
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges. A photo can also be a list of layers, from the bottom up. Plates are drawn that way: `plate`, then a see-through layer for each part (`on-steak`, `on-mash`, `on-asparagus`), so that every mix has a photo. Chopping boards work the same, with `board-empty` and `b-` layers.
 
@@ -138,6 +147,7 @@ Sauces, greens and sides
 - Soy and honey: RecipeTin Eats, for [salmon](https://www.recipetineats.com/honey-garlic-salmon/) and [chicken](https://www.recipetineats.com/honey-garlic-chicken/)
 - Garlic mushrooms: [The Kitchn](https://www.thekitchn.com/garlic-mushrooms-264192)
 - Green beans and broccoli in the pan: [The Kitchn](https://www.thekitchn.com/garlic-green-beans-recipe-23396139) and [Gimme Recipe](https://gimmerecipe.com/recipes/broccoli-on-stove-with-butter)
+- Half a packet of rice at a time: [the label](https://www.coles.com.au/product/4854380) says to heat it only once, and to use an opened packet within 1 or 2 days
 - Greens in the microwave: [Oregon State University](https://extension.oregonstate.edu/imported-publication/microwave-fresh-vegetables)
 - Pasta: [BBC Good Food](https://www.bbcgoodfood.com/howto/guide/how-cook-pasta)
 
@@ -157,7 +167,7 @@ All of them
 
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
-- Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers)
+- Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers). The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
 - Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd)
 
 The photos are computer-made. The headings are set in [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font License in `fonts/OFL.txt`.
