@@ -9,7 +9,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 - [Butter chicken](https://gunba.github.io/recipes/#curry)
 - [Cheeseburger with garlic mushrooms](https://gunba.github.io/recipes/#burger)
 - [Carbonara](https://gunba.github.io/recipes/#carbonara), with guanciale or whatever the shop has
-- [Spam musubi](https://gunba.github.io/recipes/#musubi) from Hawaii, with boiled eggs
+- [Spam musubi](https://gunba.github.io/recipes/#musubi) from Hawaii, with boiled eggs and edamame
 
 ## The design
 
@@ -64,7 +64,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `MUSUBI` and `YOLK`: who the Spam musubi are for, and how long each kind of yolk takes.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
-Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
+Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. Edamame come frozen in their pods, and always go in the microwave. Without mushrooms to wait for, that's just before the oil goes in the pan. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
 
 Vegetables are cut first and raw meat last, while the pan heats up. Then nothing else touches its board, and the salt has no time to draw out water. Sauces are measured before the pan is on, so that they only have to be tipped in.
 
@@ -141,6 +141,7 @@ For more than one dinner:
 - Nothing but beef in a burger: [Serious Eats](https://www.seriouseats.com/the-burger-labs-top-ten-tips-for-better-burgers)
 - Butter before milk in the mash: [Serious Eats](https://www.seriouseats.com/mash-made-in-heaven-tips-for-making-better-mashed-potatoes), and potatoes that mash well: [The Good Carb](https://thegoodcarb.com.au/potato-types)
 - An opened tin: [Food Standards Australia New Zealand](https://www.foodstandards.gov.au/consumer/prevention-of-foodborne-illness/cannedfoods) says to keep the rest in a container in the fridge, and [Spam](https://www.spam-ph.com/faq/) says to eat it within a few days
+- Tasting edamame before any salt goes on: [the label](https://www.woolworths.com.au/shop/productdetails/732365/wel-pac-edamame-salted-frozen) of the ones in the shops says that they're salted
 - Half a packet of rice at a time: [the label](https://www.coles.com.au/product/4854380) says to heat it only once, and to use an opened packet within 1 or 2 days
 - When meat and fish are cooked: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/cooking-temperatures), [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures) and [healthdirect](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/food-safety)
 - Egg that's only just cooked, and who should skip it: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/eggs-enjoy-safely/higher-risk-dishes)
@@ -148,6 +149,6 @@ For more than one dinner:
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
 - Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers). The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
-- Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd), and [the label](https://www.coles.com.au/product/spam-classic-ham-340g-118521) for Spam
+- Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd), [the label](https://www.coles.com.au/product/spam-classic-ham-340g-118521) for Spam, and the [USDA](https://fdc.nal.usda.gov/food-details/168411/nutrients) for edamame
 
 The photos are computer-made. The headings are set in [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font License in `fonts/OFL.txt`.
