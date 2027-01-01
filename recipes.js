@@ -27,8 +27,6 @@ const SLICE_MUSHROOMS = {
     "Put them in a bowl, so that the board is free.",
   ],
 };
-const ONION = "<b>Onion:</b> cut it in half through the hairy end. Peel one half, lay its flat side down, and cut thin slices.";
-const WHOLE_ONION = "<b>Onion:</b> cut it in half through the hairy end. Peel both halves, lay their flat sides down, and cut thin slices.";
 const WASH = "Wash your hands with soap, because raw meat carries germs.";
 const LID = "Pour in a quarter of a mug of water, and put the lid on straight away. It spits, so stand back.";
 const LID_OFF = "Lift the lid away from you, because the steam is hot. Stir until the water is gone.";
@@ -795,7 +793,6 @@ const meatFood = meat => c => total([MEATS[meat].food, SAUCES[c.sauce].food, GRE
 
 /* ---------- Dinners with their own sauce ---------- */
 
-const ONION_ITEM = { id: "onion", group: "keeps", name: "Brown onion", buy: "1. You need half", photo: "buy-onion" };
 // The part of a dinner that is the same for all of them: the side's pot, then the chopping, then the pan. The meat is cut last, while the pan heats,
 // so that nothing else touches its board, and its salt has no time to draw out water. meat is that frame, with the name of its part of the clock.
 const inOrder = (c, { side: D = SIDES[c.side], ask = [], chop, meat: { name, wait, ...meat }, next, the, run, wrong, plates, title, keep }) => {
@@ -823,7 +820,11 @@ function servings(layers, steps) {
   frames.at(-1).prompt = "Tap when you've eaten";
   return frames;
 }
-const boardOf = (c, butter, lemon) => ["board-empty", GREENS[c.greens].board, "b-garlic-chopped", "b-butter-" + butter, lemon && "b-lemon"].filter(Boolean);
+const boardOf = (c, butter, lemon, garlic = true) => ["board-empty", GREENS[c.greens].board, garlic && "b-garlic-chopped", "b-butter-" + butter, lemon && "b-lemon"].filter(Boolean);
+// What is on the board moves away before raw meat touches it. small is what goes next to the pan.
+const clearBoard = (c, small) => c.greens === "salad" ? `Move the ${small} to a small plate, and the leaves and lemon to a bowl, away from the raw meat.` : `Move the ${small} to a small plate, next to the pan.`;
+// The greens of a second dinner, which are cooked fresh
+const freshGreens = c => { const G = GREENS[c.greens]; return G.wave && `Cook the ${G.word} first. Put ${G.it} in a bowl with 2 tablespoons of water and a plate on top, and microwave ${G.it} for ${press(G.wave(c))}.`; };
 // people is for a dinner on 2 plates
 function greensOn(c, people) {
   const { name, it } = GREENS[c.greens], put = people ? `Share ${it} between the 2 plates` : `Put ${it} in the space that's left`;
@@ -840,18 +841,17 @@ function stroganoffPlan(c) {
     add(60, { photo: "pan-strips-1", do: "Beef in. Don't touch it", more: POUR_IN });
     add(45, { photo: "pan-strips-2", do: "Turn the strips over", more: "Use the wooden spoon. It doesn't matter if you miss a few." });
     add(45, { photo: "plate-strips", heat: FRY, do: "Beef out. Dial down", more: `Put it all on the clean plate. It's still pink inside, and it finishes in the sauce. ${capital(TURN_DOWN)}.` });
-    add(90, { photo: "pan-onion", do: "Butter and onion in", more: `Add ${panButter(c)} and the onion. Keep stirring as the butter melts. Scrape up the brown bits, because they're full of flavour.`,
+    add(75, { photo: "pan-mushrooms-1", do: "Butter and mushrooms in", more: `Melt ${panButter(c)}, and scrape up the brown bits, because they're full of flavour. Add the mushrooms, and spread them out flat.`,
       spot: { id: "sauce", name: "Make the sauce", photo: "pan-stroganoff", how: [
-        `When the beef is out, ${TURN_DOWN}. Melt ${panButter(c)}, and stir the onion in it for a minute or two.`,
-        "Add the mushrooms. Stir every 2 minutes, until they're brown. That takes about 5 minutes.",
+        `When the beef is out, ${TURN_DOWN}. Melt ${panButter(c)}, add the mushrooms, and scrape up the brown bits.`,
+        "Stir the mushrooms every 2 minutes, until they're brown. That takes about 5 minutes.",
         ...(greensJob(c) ? [greensJob(c).do + ". " + greensJob(c).more] : []),
         "Stir in the garlic and the flour. Then stir in the stock, a little at a time, and the mug of sour cream and mustard.",
         "Let it bubble gently for about 3 minutes, until it coats the back of the spoon. Put the beef back for the last minute, then turn the pan off at the wall.",
       ] } });
-    add(90, { photo: "pan-onion-mushrooms", do: "Mushrooms in", more: "Stir them once, then spread them out flat. They soak up the butter, which is normal." });
-    add(120, host(first, { photo: "pan-onion-mushrooms", do: "Leave them alone", more: "They only go brown if you don't stir." }, "Leave the mushrooms alone, so that they brown."));
-    add(75, { photo: "pan-onion-mushrooms-2", do: "Stir until they're brown", more: "They let out some water, and it bubbles away. If they're still wet, press +1 min." });
-    add(50, { photo: "pan-onion-mushrooms-2", do: "Garlic and flour in", more: "Add the chopped garlic, and sprinkle the flour over everything. Keep stirring, until you can't see any white." });
+    add(150, host(first, { photo: "pan-mushrooms-1", do: "Leave them alone", more: "They soak up the butter, which is normal. They only go brown if you don't stir." }, "Leave the mushrooms alone, so that they brown."));
+    add(75, { photo: "pan-mushrooms-2", do: "Stir until they're brown", more: "They let out some water, and it bubbles away. If they're still wet, press +1 min." });
+    add(50, { photo: "pan-mushrooms-2", do: "Garlic and flour in", more: "Add the chopped garlic, and sprinkle the flour over everything. Keep stirring, until you can't see any white." });
     add(60, { photo: "pan-gravy", heat: LOW, do: "Dial to MED. Half the stock in", more: "Pour it in slowly while you stir. It goes thick and smooth." });
     add(45, { photo: "pan-gravy", do: "The rest of the stock in", more: "Keep stirring, and scrape the bottom of the pan." });
     add(60, { photo: "pan-stroganoff-1", do: "Sour cream in", more: "Tip in the mug of sour cream and mustard. It looks lumpy at first. Stir until it's smooth." });
@@ -863,12 +863,7 @@ function stroganoffPlan(c) {
   return { ...inOrder(c, {
     side: D, title: ["Beef stroganoff", { slot: "side" }, { slot: "greens" }],
     chop: [
-      { id: "slice", photo: "board-mushrooms-onion", do: "Slice the mushrooms and onion", takes: 6, how: [
-        MUSHROOMS + " Slice them as thick as a pencil, stalks too.",
-        ONION,
-        "Keep the fingertips of your other hand tucked in.",
-        "Put them on a plate in 2 piles, so that the board is free.",
-      ] },
+      SLICE_MUSHROOMS,
       { id: "ready", photo: boardOf(c, uses.length, c.greens === "salad"), do: "Get the rest ready", takes: 5, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
         greensPrep(c),
         CHOPPED_GARLIC,
@@ -883,7 +878,7 @@ function stroganoffPlan(c) {
       ] },
     ],
     meat: { name: "Cut up the steak", wait: "Cut up the steak while you wait.", id: "strips", photo: "board-strips", do: "Cut up the steak", size: [.7, "Strip"], takes: 4, how: [
-      "Move the garlic and butter to the plate with the mushrooms.",
+      clearBoard(c, "garlic and butter"),
       "Press the steak dry with paper towel. Cut off any thick white fat.",
       "Look for the thin lines running through the meat. Cut across them, into strips as thick as a pencil. Cut long ones in half.",
       "Put the strips on a plate next to the pan. Mix in 1 big pinch of salt and some pepper with your hands.",
@@ -892,7 +887,7 @@ function stroganoffPlan(c) {
     next: { name: "Cook the beef", frame: overview("beef", "pan-strips-2", [
       `When the beef goes in, this page runs by itself for ${Math.round(run.seconds / 60)} minutes. It beeps when there's something to do.`,
       "The beef only gets 2 minutes, and comes out while it's still pink. It cooks through in the sauce at the end.",
-      "Then the onion and mushrooms brown in butter in the same pan.",
+      "Then the mushrooms brown in butter in the same pan.",
       "The flour and stock turn into gravy, and the sour cream makes it creamy. The beef goes back in for the last minute.",
     ]) },
     the: "the beef", run, wrong: [WET_MUSHROOMS, LUMPY, THIN, ["Sauce too thick", "Stir in a splash of water."]],
@@ -903,12 +898,12 @@ function stroganoffPlan(c) {
     ]),
     keep: `Put the rest of the stroganoff${pasta ? " and the pasta" : ""} in a container, and in the fridge within 2 hours. It keeps for 3 days. To heat it, open this page again and tap <b>Heat the leftovers</b>.`,
   }), later: leftovers(plate(side && D.on, "on-stroganoff"), [
+    freshGreens(c),
     `Put the stroganoff${pasta ? " and the pasta" : ""} in a bowl, and stir in a splash of water. Cover it with a microwave cover or a plate.`,
-    `Microwave it on full power for ${press(2)}. Stir it.`,
-    "Give it 1 more minute, and stir it again. If it isn't steaming hot, keep going for 30 seconds at a time.",
+    `Microwave it on full power for ${press(2)}. Stir it, and give it 1 more minute. If it isn't steaming hot, keep going for 30 seconds at a time.`,
     "Stop as soon as it's hot, because the beef goes tough.",
     ...(pasta ? [] : ["It's good on toast too, or with a new packet of rice."]),
-  ]) };
+  ].filter(Boolean)) };
 }
 
 function curryPlan(c) {
@@ -917,15 +912,14 @@ function curryPlan(c) {
     add(120, { photo: "pan-pieces-1", do: "Chicken in. Don't touch it", more: POUR_IN });
     add(90, { photo: "pan-pieces-2", do: "Turn the pieces over", more: "Use the wooden spoon. It doesn't matter if you miss a few." });
     add(50, { photo: "plate-pieces", heat: FRY, do: "Chicken out. Dial down", more: `Put it all on the clean plate. It's still raw inside, and it finishes in the sauce. ${capital(TURN_DOWN)}.` });
-    add(210, { photo: "pan-onion", do: "Butter and onion in", more: `Add ${panButter(c)} and the onion. Stir until the onion is soft and golden at the edges, and scrape up the brown bits.`,
+    add(80, { photo: "pan-curry-1", do: "Butter and curry paste in", more: `Melt ${panButter(c)}, and add 5 big spoonfuls of paste, about half the jar. Stir for a minute, and scrape up the brown bits.`,
       spot: { id: "sauce", name: "Make the sauce", photo: "pan-curry-2", how: [
-        `When the chicken is out, ${TURN_DOWN}. Melt ${panButter(c)}, and stir the onion in it for 3 or 4 minutes.`,
-        "Stir in half the jar of curry paste for a minute. Then add the tomato and water, and the chicken.",
+        `When the chicken is out, ${TURN_DOWN}. Melt ${panButter(c)}, and stir half the jar of curry paste in it for a minute.`,
+        "Add the tomato and water, and the chicken.",
         "Turn the dial down to MED and put the lid on. Let it bubble gently for 15 minutes, with a stir now and then. Leave a gap under the lid for the second half, so that the sauce gets thicker.",
         ...turns(c).filter(Boolean).map(job => job.do + ". " + job.more),
         "Stir in half the cream for a minute or two. Cut the biggest piece of chicken in half on a plate to check that it's white, then turn the pan off at the wall.",
       ] } });
-    add(60, { photo: "pan-curry-1", do: "Curry paste in. Keep stirring", more: "Add 5 big spoonfuls, about half the jar. Stir for a minute, until it smells strong. It sticks a little, which is fine." });
     add(60, { photo: "pan-curry-2", do: "Tomato, water and chicken in", more: "Tip in the mug, then the chicken and the juice from its plate. Stir, and scrape the bottom of the pan." });
     add(210, { photo: "pan-lid", heat: LOW, do: "Dial to MED. Lid on", more: "Let it bubble gently for 15 minutes, so that the chicken soaks up the sauce. There's nothing to do until the beep." });
     add(240, { photo: "pan-curry-2", do: "Stir it. Lid back on", more: "Scrape the bottom, so that nothing sticks." });
@@ -940,15 +934,15 @@ function curryPlan(c) {
   return { ...inOrder(c, {
     title: ["Butter chicken", { slot: "side" }, { slot: "greens" }],
     chop: [
-      { id: "ready", photo: "board-onion", do: "Get the rest ready", takes: 6, how: [
+      { id: "ready", photo: boardOf(c, uses.length, c.greens === "salad", false), do: "Get the rest ready", takes: 5, labels: [[73, 46, "Butter"]], how: [
         greensPrep(c),
-        WHOLE_ONION + " " + butterPrep(uses),
+        butterPrep(uses) + (c.greens === "salad" ? " <b>Lemon:</b> cut in half. You need one half." : ""),
         "<b>Tomato:</b> stir 2 big spoonfuls of tomato paste (50 g) into three-quarters of a mug of water.",
         "<b>Next to the pan:</b> that mug, the curry paste, the cream, a wooden spoon, the pan's lid and a clean plate.",
       ].filter(Boolean) },
     ],
     meat: { name: "Cut up the chicken", wait: "Cut up the chicken while you wait.", id: "pieces", photo: "board-pieces", do: "Cut up the chicken", size: [3, "Piece"], takes: 5, how: [
-      "Move the onion and butter to a plate.",
+      clearBoard(c, "butter"),
       "Take out 4 thigh fillets (500 g). Don't rinse them, because that spreads germs.",
       "Cut each one into strips about 3 cm wide, then cut the strips into pieces.",
       "Put the pieces on another plate, next to the pan. Mix in 2 big pinches of salt with your hands.",
@@ -957,7 +951,7 @@ function curryPlan(c) {
     next: { name: "Brown the chicken", frame: overview("chicken", "pan-pieces-2", [
       `When the chicken goes in, this page runs by itself for ${Math.round(run.seconds / 60)} minutes. It beeps when there's something to do.`,
       "The chicken browns for a few minutes and comes out while it's still raw inside.",
-      "The onion, curry paste and tomato go in the same pan. Then the chicken goes back, and cooks in the sauce for 15 minutes.",
+      "The butter, curry paste and tomato go in the same pan. Then the chicken goes back, and cooks in the sauce for 15 minutes.",
       "The cream goes in at the end.",
     ]) },
     the: "the chicken", run, wrong: [["Curry paste sticking", "Stir in a splash of water, and scrape the bottom."], ["Sauce too thick", "Stir in a splash of water."], THIN,
@@ -970,11 +964,11 @@ function curryPlan(c) {
     keep: "Put the rest in 2 containers, and in the fridge within 2 hours. It keeps for 3 days, or 3 months in the freezer. To heat it, open this page again and tap <b>Heat the leftovers</b>.",
   }), later: leftovers(plate(side && D.on, "on-curry"), [
     "Is it frozen? Move it to the fridge the night before.",
-    "Put it in a bowl, and cover it with a microwave cover or a plate.",
-    `Microwave it on full power for ${press(2)}. Stir it, then give it 1 more minute.`,
+    freshGreens(c),
+    `Put the butter chicken in a bowl, and cover it with a microwave cover or a plate. Microwave it on full power for ${press(2)}. Stir it, then give it 1 more minute.`,
     `Cut a big piece of chicken in half. It should be steaming hot in the middle. ${MORE_HEAT}`,
     RICE_WITH_IT,
-  ]) };
+  ].filter(Boolean)) };
 }
 
 // How many burgers to make. The second one is for the fridge, for somebody else, or for the same bun.
@@ -991,9 +985,18 @@ const SECOND_BURGER = {
     `Microwave them on full power for ${press(1)}.`,
     "Turn the burger over, spoon the mushrooms onto it, and lay a slice of cheese over them. Cover it again, and give it 30 seconds more.",
     "It should be steaming hot in the middle. " + MORE_HEAT,
-    "Toast the bun in a toaster, or warm it in the microwave for 10 seconds. Then build the burger like the first one.",
+    "Toast the bun in a toaster, or warm it in the microwave for 10 seconds. Then build the burger like the first one, with the rest of the sauce and the gherkins.",
   ],
 };
+
+// The sauce for 1 bun or for 2. The gherkins are cut while the board is still free.
+const burgerSauce = two => ({
+  id: "mix", photo: "board-sauce", do: "Mix the burger sauce", takes: 3, how: [
+    `Cut ${two ? "1 gherkin into tiny bits, about 1 big spoonful. Cut another one" : "half a gherkin into tiny bits. Cut the other half"} into slices as thick as a coin.`,
+    `Put ${two ? "2 big spoonfuls of mayonnaise and 1 of tomato sauce" : "1 big spoonful of mayonnaise and half a spoonful of tomato sauce"} in a small bowl. Stir in the tiny bits, some pepper and ${two ? "half a teaspoon" : "a few drops"} of juice from the jar.`,
+    "Put the slices on a small plate next to the bowl, so that the board is free.",
+  ], wrong: [["They were sliced already", `Cut up about ${two ? 6 : 3} slices for the sauce, and keep ${two ? 6 : 3} for the ${two ? "burgers" : "burger"}.`]],
+});
 
 function burgerPlan(c) {
   const D = SIDES[c.side], G = GREENS[c.greens], greens = greensJob(c), uses = [D.butter, "the mushrooms"].filter(Boolean);
@@ -1045,6 +1048,7 @@ function burgerPlan(c) {
     ask: c.greens === "asparagus" ? [{ photo: "buy-asparagus", do: "What did you get?", more: "Tap this until it matches.", choices: ["stalks"], prompt: "Tap up here when it's right", takes: 1 }] : [],
     chop: [
       SLICE_MUSHROOMS,
+      burgerSauce(twoBuns(c)),
       { id: "ready", photo: boardOf(c, uses.length + people, c.greens === "salad"), do: "Get the rest ready", takes: 6, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
         people && c.greens === "salad" ? greensPrep(c).replace("2 big", "4 big") : greensPrep(c),
         CHOPPED_GARLIC,
@@ -1053,11 +1057,11 @@ function burgerPlan(c) {
       ].filter(Boolean), wrong: [SPROUTS] },
     ],
     meat: { name: two ? "Make 2 burgers" : "Make the burger", wait: `Make ${the} while you wait.`, id: "patty", photo: two ? "board-patties-0" : "board-patty-0", do: two ? "Make 2 burgers" : "Make the burger", size: [two ? 1.5 : 1, "Thick"], takes: 5, how: [
-      "Move the garlic and butter to a small plate, next to the pan.",
-      `Roll ${two ? "half of a 500 g packet of mince into 2 balls" : "a quarter of a 500 g packet of mince into a ball"}. Nothing else goes in.`,
+      clearBoard(c, "garlic and butter"),
+      `Roll ${two ? "250 g of mince (half of a 500 g packet) into 2 balls" : "125 g of mince (a quarter of a 500 g packet) into a ball"}. Nothing else goes in.`,
       two ? "Press them flat, 1.5 cm thick and as wide as the bun, so that both fit in the pan. Press a small dip into the middle, so that they don't puff up." : "Press it flat, 1 cm thick and a bit wider than the bun, because it shrinks. Press a small dip into the middle, so that it doesn't puff up.",
       "Wash your hands with soap, because raw mince carries germs.",
-      "Put the rest of the mince in the fridge. Cook or freeze it within 2 days.",
+      "Put leftover mince in the fridge, and use or freeze it within 2 days.",
     ] },
     next: { name: "Cook the mushrooms", frame: overview("mushrooms", "pan-mushrooms-2", [
       `When the mushrooms go in, this page runs by itself for ${Math.round(run.seconds / 60)} minutes. It beeps when there's something to do.`,
@@ -1071,15 +1075,16 @@ function burgerPlan(c) {
       ["Burger puffing up", "That's fine. Don't press it, because that squeezes the juice out."], BLACK_BUTTER],
     plates: servings({ side: D.on, greens: G.on, main: "on-burger" }, [
       ["main", { id: "plate-build", photo: "burger-open", do: people ? "Build the burgers" : "Build the burger", how: [
-        `Put some sauce on the bottom half of ${people ? "each" : "the"} bun, and spread it. A little each of mayonnaise, tomato sauce and mustard is best, but any one of them works.`,
-        ...(c.greens === "salad" ? [`Put a few of the salad leaves on ${people ? "each one" : "it"}.`] : []),
+        `Spread ${later ? "half of the burger sauce" : "the burger sauce"} on both halves of ${people ? "each" : "the"} bun.`,
+        `Put ${c.greens === "salad" ? "a few of the salad leaves and " : ""}3 gherkin slices on ${people ? "each bottom half" : "the bottom half"}.`,
         { one: "Put the burger on it, then the top of the bun. The rest of the mushrooms go on the plate.", later: "Put the cheesy burger on it, then the top of the bun.",
           people: "Put a burger on each one, then the tops of the buns.", double: "Put both burgers on it, one on top of the other, then the top of the bun." }[c.burgers],
       ] }],
       D.serve && ["side", { id: "plate-side", do: SIDE_NAMES[c.side] + " beside it", how: [D.serve[0], people ? `Share the ${D.word.replace("leftover ", "")} between the 2 plates.` : D.plain ?? D.serve[1]] }],
       G.on && ["greens", greensOn(c, people)],
       later && ["later", { id: "plate-later", photo: "box-burger", do: "One for the fridge", how: [
-        "Put the other burger and the rest of the mushrooms in a container. Leave out salad and sauce, because they go soggy.",
+        "Put the other burger and the rest of the mushrooms in a container.",
+        "Cover the rest of the sauce, and put it in the fridge. Put the rest of the gherkin slices back in the jar. Both would make the burger soggy.",
         "Leave the lid off while you eat, so that the steam gets out.",
         `It keeps for 3 days. When you want it, open this page again and tap <b>${SECOND_BURGER.name}</b>. The second bun stays in its packet.`,
       ] }],
@@ -1290,6 +1295,8 @@ const SAUCE_TIPS = {
   soy: [["Stop when it's like syrup.", "The sauce gets thicker as it cools. If it goes too far, stir in a splash of water."]],
 };
 const sauceTips = c => [...SAUCE_TIPS[c.sauce], ...(c.side === "mash" ? [["Put butter in the mash before the milk.", "That keeps it creamy instead of gluey."]] : [])];
+// Butter chicken makes 3 dinners, and the greens and the rice are cooked fresh for each of them.
+const FOR_THREE = { asparagus: "3 bunches. 1 for each dinner", beans: "450 g. 150 g for each dinner", broccoli: "2 heads. Half of one for each dinner", rice: "2 packets (250 g). Half of one for each dinner" };
 const dishItems = (c, main, others, tools) => [...main, ...extras(c), ...others, BUTTER, GARLIC_BULB, ...(c.greens === "salad" ? [LEMON] : []), ...kitchen(c), ...tools];
 const dishAmounts = (c, own, side = SIDES[c.side].amount, oil = 2) => [...own, GREENS[c.greens].amount, side, oil + " teaspoons of oil, salt and pepper"].filter(Boolean);
 
@@ -1385,15 +1392,14 @@ const RECIPES = [
       { ...MUSHROOM_ITEM },
       { id: "sour-cream", group: "fresh", name: "Sour cream", buy: "Smallest tub", photo: "buy-sour-cream", or: "Thickened cream, with a squeeze of lemon." },
     ], [
-      ONION_ITEM,
       { id: "stock", group: "keeps", name: "Beef stock cubes", buy: "1 packet", photo: "buy-stock" },
       { id: "mustard", group: "keeps", name: "Dijon mustard", buy: "Smallest jar", photo: "buy-mustard", or: "Any smooth mustard, or leave it out." },
       { id: "flour", group: "keeps", name: "Plain flour", buy: "Smallest bag. You need a spoonful", photo: "buy-flour", or: "Cornflour. Use half as much." },
     ], []),
-    amounts: c => dishAmounts(c, ["250 g of steak", "about 8 mushrooms (150 g)", "half a brown onion", ONE_CLOVE, "1 slice of butter (25 g)", "1 big spoonful of flour", "half a beef stock cube", "3 big spoonfuls of sour cream", "1½ teaspoons of Dijon mustard"], ...(c.side === "pasta" ? [pastaFor(2).amount, 3] : [])),
+    amounts: c => dishAmounts(c, ["250 g of steak", "about 8 mushrooms (150 g)", ONE_CLOVE, "1 slice of butter (25 g)", "1 big spoonful of flour", "half a beef stock cube", "3 big spoonfuls of sour cream", "1½ teaspoons of Dijon mustard"], ...(c.side === "pasta" ? [pastaFor(2).amount, 3] : [])),
     food: c => total([[30, 2, 465], GREENS[c.greens].food, SIDES[c.side].food]),
     from: c => sources(c, [
-      ["RecipeTin Eats", "https://www.recipetineats.com/beef-stroganoff/", "for the stroganoff"],
+      ["RecipeTin Eats", "https://www.recipetineats.com/beef-stroganoff/", "for the stroganoff. That one has an onion too"],
       ["BBC Good Food", "https://www.bbcgoodfood.com/recipes/beef-stroganoff", "for the garlic in it"],
     ]),
     flavour: () => [
@@ -1403,14 +1409,15 @@ const RECIPES = [
     ],
     small: "The pan holds 2 dinners. Have half of one now, and keep the rest.",
     notes: [
-      ["What's left over", "Half an onion, stock cubes, mustard and flour all keep. The rest of the sour cream is good on potatoes."],
+      ["What's left over", "Stock cubes, mustard and flour all keep. The rest of the sour cream is good on potatoes."],
+      ["Is there an onion in it?", "Most recipes have one, and this one leaves it out. To use one, slice half of it thinly, and fry it in the butter for 2 minutes before the mushrooms go in."],
     ],
   },
 
   {
     id: "curry", name: "Butter chicken",
     slots: { greens: ANY_GREENS, side: ["rice", "mash", "leftover", "small", "chunks", "pasta", "none"] },
-    usual: { greens: "beans", side: "rice" },
+    usual: { greens: "broccoli", side: "rice" },
     choices: [STALKS],
     plan: curryPlan,
     items: c => dishItems(c, [
@@ -1419,13 +1426,12 @@ const RECIPES = [
     ], [
       { id: "paste", group: "keeps", name: "Butter chicken paste", buy: "1 jar (about 300 g)", photo: "buy-paste", or: "A jar of butter chicken sauce. Use all of it, and leave out the tomato, water and cream." },
       { id: "tomato", group: "keeps", name: "Tomato paste", buy: "Smallest tub or sachets", photo: "buy-tomato", or: "Half a can of crushed tomatoes. Leave out the water." },
-      { ...ONION_ITEM, buy: "1" },
-    ], []).filter(item => item.id !== "garlic"),
-    amounts: c => dishAmounts(c, ["500 g of boneless chicken thighs", "half a jar of butter chicken paste (150 g)", "2 big spoonfuls of tomato paste (50 g)", "1 brown onion", "1 slice of butter (25 g)", "150 ml of cream"]),
+    ], []).filter(item => item.id !== "garlic").map(item => FOR_THREE[item.id] ? { ...item, buy: FOR_THREE[item.id] } : item),
+    amounts: c => dishAmounts(c, ["500 g of boneless chicken thighs", "half a jar of butter chicken paste (150 g)", "2 big spoonfuls of tomato paste (50 g)", "1 slice of butter (25 g)", "150 ml of cream"]),
     food: c => total([[35, 3, 530], GREENS[c.greens].food, SIDES[c.side].food]),
     from: c => sources(c, [
       ["Patak's", "https://pataks.ca/recipes/classic-butter-chicken-curry", "for making it from half a jar of their paste"],
-      ["RecipeTin Eats", "https://www.recipetineats.com/butter-chicken/", "for the method. That one starts from spices instead of a jar"],
+      ["RecipeTin Eats", "https://www.recipetineats.com/butter-chicken/", "for the method, without an onion. That one starts from spices instead of a jar"],
     ]),
     flavour: () => [
       ["Brown the chicken first.", "The brown bits that stick to the pan end up in the sauce."],
@@ -1438,6 +1444,7 @@ const RECIPES = [
       ["Is it done?", "Cut the biggest piece in half. It should be white all the way through."],
       ["Got time the night before?", "Cut up the chicken, and stir it into 2 big spoonfuls of plain yoghurt and 2 of the curry paste. Leave it in the fridge until you cook. It makes the chicken softer, and most recipes for butter chicken do it. Use the rest of the half jar in the pan."],
       ["What's left over", "Half a jar of paste keeps for weeks in the fridge, or freeze it for next time. The other half of the cream makes the mushroom sauce for the chicken, steak or salmon."],
+      ["Is there an onion in it?", "Some recipes start with one, and this one leaves it out. To use one, slice it thinly, and fry it in the butter for 4 minutes before the curry paste goes in."],
     ],
   },
 
@@ -1452,14 +1459,16 @@ const RECIPES = [
       { id: "buns", group: "fresh", name: "Burger buns", buy: `${twoBuns(c) ? 2 : 1}, or the smallest packet. Wholemeal has more fibre`, photo: "buy-buns", or: "Any soft roll. Spare buns freeze well." },
       { id: "cheese", group: "fresh", name: "Cheese slices", buy: "Smallest packet", photo: "buy-cheese", or: "Any cheese that melts, sliced thinly." },
       { ...MUSHROOM_ITEM },
-    ], [], [{ id: "flip", group: "home", name: "Plastic egg flip" }, { id: "sauce", group: "home", name: "Mayonnaise, tomato sauce and mustard, or just one" },
+    ], [{ id: "gherkins", group: "keeps", name: "Gherkins", buy: "1 jar, whole or sliced", photo: "buy-gherkins", or: "Any pickled cucumbers, sweet or dill." }], [{ id: "flip", group: "home", name: "Plastic egg flip" }, { id: "mayo", group: "home", name: "Mayonnaise" }, { id: "ketchup", group: "home", name: "Tomato sauce" },
       ...(c.burgers === "later" ? [{ id: "box", group: "home", name: "Container with a lid" }] : [])]),
     amounts: c => dishAmounts(c, [...(c.burgers === "one" ? ["125 g of beef mince", "1 slice of cheese"] : ["250 g of beef mince", "2 slices of cheese"]), twoBuns(c) ? "2 burger buns" : "1 burger bun",
-      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), ONE_CLOVE, "a little mayonnaise, tomato sauce and mustard"], undefined, 3),
-    food: c => total([[42, 6, 590], c.burgers === "double" ? [32, 0, 275] : [0, 0, 0], ...[GREENS[c.greens], SIDES[c.side]].map(({ food }) => food.map(n => c.burgers === "people" ? n / 2 : n))]),
+      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), ONE_CLOVE, ...(twoBuns(c) ? ["2 gherkins", "2 big spoonfuls of mayonnaise", "1 big spoonful of tomato sauce"] : ["1 gherkin", "1 big spoonful of mayonnaise", "half a big spoonful of tomato sauce"])], undefined, 3),
+    food: c => total([[42, 6, 715], c.burgers === "double" ? [32, 0, 275] : [0, 0, 0], ...[GREENS[c.greens], SIDES[c.side]].map(({ food }) => food.map(n => c.burgers === "people" ? n / 2 : n))]),
     from: c => sources(c, [
       ["RecipeTin Eats", "https://www.recipetineats.com/hamburger-recipe/", "for a patty of only mince, salt and pepper"],
       ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/16422-mushroom-and-horseradish-cheeseburgers", "for the mushrooms under the cheese"],
+      ["BBC Food", "https://www.bbc.co.uk/food/recipes/spicybeefburger_71357", "for the burger sauce. That one has onion and dill in it too"],
+      ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/12825-smashed-burgers", "for how much sauce goes on, and the gherkin juice in it"],
       ["Bon Appétit", "https://www.bonappetit.com/story/how-long-to-cook-burgers-on-a-stove", "for the minutes on each side"],
     ]),
     flavour: () => [
@@ -1468,10 +1477,12 @@ const RECIPES = [
       ["Get the pan as hot as it goes.", "That gives you the brown crust, which is most of the flavour."],
       ["Put the mushrooms under the cheese.", "The melted cheese holds them in place, and they get hot again."],
       ["Toast the bun in the garlic butter.", "It tastes better, and it doesn't go soggy."],
+      ["Add something sour.", "The gherkins cut through the cheese and the butter, so that it doesn't taste too rich."],
     ],
     small: "One burger is a small dinner already. Leave the side out.",
     notes: [
       ["Is it done?", "Cut into the middle. It should be brown all the way through, with no pink. With a thermometer, that is 71°C. A steak can be pink inside, but mince can't, because its germs are mixed all the way through."],
+      ["Want it lighter?", "Use light mayonnaise, or only half of the sauce. Most of its Calories are in the mayonnaise."],
       ["Want more flavour in the meat?", "Mix some Worcestershire sauce into the mince before you shape it: 1 teaspoon for each burger."],
       ["The rest of the mince", "Press it into more burgers, put baking paper between them, and freeze them for up to 3 months. Move one to the fridge the night before. Raw mince only lasts 2 days in the fridge."],
     ],
