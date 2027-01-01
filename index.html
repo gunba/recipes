@@ -208,8 +208,9 @@
   dialog dt:first-child { margin-top: 0; }
   dialog dd { font-size: 1.2rem; margin-top: 3px; }
   .ahead { list-style: none; margin-top: 20px; }
-  .ahead li { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 14px; }
-  .ahead li + li { margin-top: 20px; }
+  .ahead > li { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 14px; }
+  .ahead > li + li { margin-top: 20px; }
+  .ahead .how { margin-top: 6px; }
   .ahead h3 { font-size: 1.6rem; }
   .ahead p { margin-top: 4px; line-height: 1.34; }
   .ahead b { display: block; margin-top: 5px; font-size: 1.15rem; text-align: center; color: var(--time); }
@@ -319,7 +320,8 @@ const have = load("got", {});         // item id -> when it was ticked
 const choices = load("choices", {});  // recipe id -> what was picked: a part's id for each slot, and the number of an option or a thickness in cm for each choice
 
 const find = id => RECIPES.find(r => r.id === id);
-const isValid = (choice, value) => choice.cm ? choice.cm.includes(value) : choice.options[value] !== undefined;
+const range = choice => choice.cm ?? choice.min; // the values of a choice that goes up and down
+const isValid = (choice, value) => range(choice) ? range(choice).includes(value) : choice.options[value] !== undefined;
 // Everything that a recipe needs to know, with its usual picks for what wasn't picked. The usual side can depend on the sauce, which comes first.
 function chosen(r, picked = choices[r.id] ?? {}) {
   const all = {};
@@ -504,9 +506,9 @@ function choiceRows(ids) {
   const now = cook.choices;
   return `<div class="picks" data-act="stay">${ids.map(id => {
     const choice = recipe.choices.find(c => c.id === id), value = now[id];
-    if (!choice.cm) return `<button data-act="pick" data-pick="${id}" data-by="1">${choice.options[value][0]} ⇄</button><span>${choice.options[value][1]}</span>`;
-    const step = (by, sign, label) => `<button data-act="pick" data-pick="${id}" data-by="${by}" aria-label="${label}" ${choice.cm[choice.cm.indexOf(value) + by] ? "" : "disabled"}>${sign}</button>`;
-    return `<span class="stepper">${step(-1, "−", "Thinner")}<b>${value} cm</b>${step(1, "+", "Thicker")}</span><span>${choice.means}</span>`;
+    if (!range(choice)) return `<button data-act="pick" data-pick="${id}" data-by="1">${choice.options[value][0]} ⇄</button><span>${choice.options[value][1]}</span>`;
+    const step = (by, sign, label) => `<button data-act="pick" data-pick="${id}" data-by="${by}" aria-label="${label}" ${range(choice)[range(choice).indexOf(value) + by] ? "" : "disabled"}>${sign}</button>`;
+    return `<span class="stepper">${step(-1, "−", choice.cm ? "Thinner" : "Less")}<b>${value} ${choice.cm ? "cm" : "min"}</b>${step(1, "+", choice.cm ? "Thicker" : "More")}</span><span>${choice.means}</span>`;
   }).join("")}</div>`;
 }
 
@@ -642,7 +644,7 @@ function wordsPage(plan) {
   const all = chosen(recipe), asked = plan.frames.flatMap(f => f.choices ?? []);
   const picked = asked.map(id => {
     const choice = recipe.choices.find(c => c.id === id);
-    return choice.cm ? all[id] + " cm thick" : choice.options[all[id]][0].toLowerCase();
+    return choice.says?.(all[id]) ?? (choice.cm ? all[id] + " cm thick" : choice.options[all[id]][0].toLowerCase());
   });
   const about = (n, to) => (Math.round(n / to) * to).toLocaleString("en-AU"), [protein, fibre, calories] = recipe.food(all);
   const portion = share => [about(protein * share, 5) + " g", about(fibre * share, 1) + " g", about(calories * share, 50)];
@@ -664,6 +666,9 @@ function wordsPage(plan) {
     <table><thead><tr><th></th><th>Protein</th><th>Fibre</th><th>Calories</th></tr></thead><tbody>${[["The whole plate", ...portion(1)], ["Half of it", ...portion(.5)]].map(([name, ...cells]) => `<tr><th>${name}</th>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
     <p class="muted">Estimates from the Australian Food Composition Database.</p>
     ${recipe.notes.map(([name, text]) => `<h2 class="sign">${name}</h2><p>${text}</p>`).join("")}
+    <h2 class="sign">Where it comes from</h2>
+    <ul class="trouble">${recipe.from(all).map(([who, url, what]) => `<li><b><a href="${url}" target="_blank" rel="noopener">${who}</a></b> ${what}</li>`).join("")}</ul>
+    <p class="muted" style="margin-top:10px">The amounts are scaled to this dinner. The minutes for this pan and pot, and the order of the steps, were worked out for this page.</p>
     <p class="muted" style="margin-top:34px">The pictures are computer-made, to show what to aim for.</p></main>`;
 }
 
@@ -743,7 +748,7 @@ const actions = {
   },
   pick: ({ pick: id, by }) => {
     const choice = recipe.choices.find(c => c.id === id), was = cook.choices[id];
-    const value = choice.cm ? choice.cm[choice.cm.indexOf(was) + Number(by)] : (was + 1) % choice.options.length;
+    const value = range(choice) ? range(choice)[range(choice).indexOf(was) + Number(by)] : (was + 1) % choice.options.length;
     pick(recipe, id, value);
     cook.choices = { ...cook.choices, [id]: value };
     prepare();
@@ -756,9 +761,15 @@ const actions = {
     const to = dish.frames.findIndex((f, i) => i > cook.frame && f.uses === id);
     if (to > 0 && cook.timers[id].rings) go(to);
   },
-  // Every step that's still to come at the pan. It closes by itself when the next one begins.
+  // Every step that's still to come at the pan, or the rest of the pictures if the pan is done. It closes by itself when the next one begins.
   ahead: () => {
-    const { cues, seconds } = cook.run ?? dish.frames.find(frame => frame.run).run, rows = [];
+    const rest = dish.frames.slice(cook.frame + 1), { cues, seconds } = cook.run ?? rest.find(frame => frame.run)?.run ?? {}, rows = [];
+    if (!cues) {
+      $("#sheet").innerHTML = `<h2 class="sign">What comes next</h2><ol class="ahead">${rest.filter(frame => frame.how && frame.id !== "after").map(frame => `<li><div>${thumb(frame.photo)}</div><div><h3 class="sign">${frame.do}</h3>${steps(frame.how)}</div></li>`).join("")}</ol>`;
+      $("#sheet").showModal();
+      $("#sheet").scrollTop = 0;
+      return;
+    }
     cues.forEach((cue, i) => {
       const last = rows.at(-1);
       if (cook.run && i <= cueIndex()) return;

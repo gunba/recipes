@@ -8,6 +8,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 - [Beef stroganoff](https://gunba.github.io/recipes/#stroganoff)
 - [Butter chicken](https://gunba.github.io/recipes/#curry)
 - [Cheeseburger with garlic mushrooms](https://gunba.github.io/recipes/#burger)
+- [Carbonara](https://gunba.github.io/recipes/#carbonara), with guanciale or whatever the shop has
 
 ## The design
 
@@ -32,6 +33,7 @@ The recipes are written for two electric cookers that stand on the bench, and no
 | MAX | 190 to 210°C | Heating the pan, browning |
 | Between MED and MAX | 150 to 175°C | Butter, greens, mushrooms, salmon, chicken |
 | MED | 120 to 140°C | Sauces with cream or honey, and when it smokes |
+| MIN | 50 to 70°C | Warming the pan for carbonara. It goes off again before the eggs go in |
 
 | [Sunbeam DF4500A](https://www.manualslib.com/manual/715533/Sunbeam-Df4500.html) pot, 5 litres | Temperature | Used for |
 | --- | --- | --- |
@@ -57,6 +59,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `SAUCES`: the same for the sauces. `addSauce` holds their steps at the pan.
 - `MEATS`: how to dry, cook and check the steak, the salmon and the chicken. The minutes for each thickness are above it.
 - `BURGERS`: how many burgers to make. The second one can be for the fridge, for somebody else, or for the same bun.
+- `PLATES`, `PORK` and `CHEESES`: how much carbonara to make, and what the shop had for it. The amounts for half a plate, 1 plate and 2 plates are in lists next to them.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
 Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
@@ -70,12 +73,13 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | Field | What it holds |
 | --- | --- |
 | `name` | One or two words for the button on the front page |
-| `slots` | The options for each part that can be swapped: `sauce`, `greens`, `side`, or `burgers` for how many |
+| `slots` | The options for each part that can be swapped, such as `sauce`, `greens` and `side`, or `burgers` and `plates` for how many |
 | `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
-| `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means) or `cm` (thicknesses, drawn at real size), and `usual` is what it starts on |
-| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, and a thickness in centimetres. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |
+| `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means), `cm` (thicknesses, drawn at real size) or `min` (minutes, such as the ones on a packet), and `usual` is what it starts on |
+| `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, a thickness in centimetres, and minutes as they are. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |
 | `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
 | `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
+| `from` | A function that returns whose recipes it comes from: for each one its name, its address and what it was used for. `sources` adds the ones of the sauce, the greens, the side and the leftovers |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
 | `flavour`, `small`, `notes`, `video` | The page in words. `flavour` is a function, and `small` says what to do for a small dinner |
 
@@ -90,10 +94,10 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 - `size`: a length in centimetres and its name, drawn at real size.
 - `labels`: text placed on the photo, as percentages across and down. Small photos hide it.
 - `more`: a sentence under the big words, for frames without steps.
-- `ahead`: a button that lists every step at the pan.
+- `ahead`: a button that lists every step at the pan, or the rest of the steps if the pan is done.
 - `wrong`: what it might look like instead, and the fix.
 - `onArrive`, `onLeave`: a timer that starts in the corner. With `rings: true` it rings when it ends, and a tap on it leads to the frame that uses it.
-- `waits`: the id of a timer to wait for. It rings when the timer ends, and the frame is skipped if that has already happened.
+- `waits`: the id of a timer to wait for. It can have `how` too, if there's something to do meanwhile. It rings when the timer ends, and the frame is skipped if that has already happened.
 - `uses`: the id of a timer that this frame takes out of the corner.
 - `takes`, `spot`: for `schedule`, above.
 - `run`: the time at the pan, made with `timeline`. A cue has `photo`, `do`, `more` and `heat`. `again` is the photo and heat to show instead when the cook asks for another minute. Each cue is also shown as the next step while the one before it runs, so it has to make sense on its own.
@@ -117,54 +121,27 @@ Wording that has confused a first-time cook, and what to write instead:
 
 Photos are square, taken from straight above, with the rim of the pan, pot or plate touching all four edges. A photo can also be a list of layers, from the bottom up. Plates are drawn that way: `plate`, then a see-through layer for each part (`on-steak`, `on-mash`, `on-asparagus`), so that every mix has a photo. Chopping boards work the same, with `board-empty` and `b-` layers.
 
-## Where the methods come from
+## Where the recipes come from
 
-Steak
+Every dinner names its recipes at the end of its page in words, under "Where it comes from", with a link to each one and what it was used for. They're in `from` in `recipes.js`: on the meats, sauces, greens and sides, and in the recipes themselves.
 
-- Salting: [Serious Eats](https://www.seriouseats.com/steak-salting-tip-11981781)
-- Flipping often: [Serious Eats](https://www.seriouseats.com/steak-flipping-cooking-technique-12020033) and [Gordon Ramsay's video](https://www.youtube.com/watch?v=AmC9SmCBUj4)
-- Basting with butter: [Serious Eats](https://www.seriouseats.com/how-to-butter-baste-steaks-chops-fish)
-- Minutes in the pan: [Mäkidal's table](https://makidal.com.au/learn/how-to-cook-the-perfect-steak) is for a pan at 220°C. The times here are longer, worked out with a heat model that matches that table, for a pan at about 200°C that is turned down at the end. They haven't been checked with a thermometer.
-- Butter before milk in the mash: [Serious Eats](https://www.seriouseats.com/mash-made-in-heaven-tips-for-making-better-mashed-potatoes)
-- Potatoes that mash well: [The Good Carb](https://thegoodcarb.com.au/potato-types)
-- Pink steak and food safety: [healthdirect](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/food-safety)
+What isn't from a recipe was worked out for this page:
 
-Salmon
+- The minutes in this pan. For steak, salmon and chicken they come from a heat model of the pan, which matches [Mäkidal's table](https://makidal.com.au/learn/how-to-cook-the-perfect-steak) for a hotter one. They haven't been checked with a thermometer.
+- The order of the steps, so that one cooker runs at a time and everything is hot at the end.
+- The amounts for one plate, scaled down from recipes for four. The garlic mushrooms get more butter than their recipe, because that butter is also the sauce.
 
-- The method, and 5 to 6 minutes on the skin in a pan at about 175°C: [Jessica Gavin's video](https://www.youtube.com/watch?v=522BBAsijU0&t=393s) and [Serious Eats](https://www.seriouseats.com/crispy-pan-seared-salmon-fillets-recipe). The times here are a minute or two longer, so that the fish is cooked through.
-- When to flip, and times by thickness: [BergHOFF](https://www.berghoff.se/en/blogs/news/how-to-pan-fry-salmon)
-- When fish is safe to eat: [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures)
-- How much lemon goes in the butter: [The Kitchn](https://www.thekitchn.com/pan-seared-salmon-22947824) and [RecipeTin Eats](https://www.recipetineats.com/garlic-butter-salmon-recipe)
-- Small potatoes: [taste.com.au](https://www.taste.com.au/healthy/articles/chat-potatoes-2/bxr6vu7m)
+The steak, the salmon and the burger have been cooked from this page so far. Everything else has only been read and checked.
 
-Chicken
+For more than one dinner:
 
-- The method, and the creamy mushroom sauce: [Cafe Delites](https://cafedelites.com/chicken-thighs). The minutes come from the same heat model, for the lower heat of this pan and with the lid on after the flip.
-- When it's safe to eat, for chicken, mince and fish: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/cooking-temperatures)
-
-Sauces, greens and sides
-
-- Soy and honey: RecipeTin Eats, for [salmon](https://www.recipetineats.com/honey-garlic-salmon/) and [chicken](https://www.recipetineats.com/honey-garlic-chicken/)
-- Garlic mushrooms: [The Kitchn](https://www.thekitchn.com/garlic-mushrooms-264192)
-- Green beans and broccoli in the pan: [The Kitchn](https://www.thekitchn.com/garlic-green-beans-recipe-23396139) and [Gimme Recipe](https://gimmerecipe.com/recipes/broccoli-on-stove-with-butter)
-- Half a packet of rice at a time: [the label](https://www.coles.com.au/product/4854380) says to heat it only once, and to use an opened packet within 1 or 2 days
-- Greens in the microwave: [Oregon State University](https://extension.oregonstate.edu/imported-publication/microwave-fresh-vegetables)
-- Pasta: [BBC Good Food](https://www.bbcgoodfood.com/howto/guide/how-cook-pasta)
-
-Stroganoff, butter chicken and burger
-
-- Beef stroganoff: [RecipeTin Eats](https://www.recipetineats.com/beef-stroganoff/)
-- Butter chicken: [RecipeTin Eats](https://www.recipetineats.com/butter-chicken/), and [Patak's](https://www.pataks.com.au/recipes/anjalis-ultimate-butter-chicken) for making it from a jar of paste
-- Burgers: [RecipeTin Eats](https://www.recipetineats.com/hamburger-recipe/). Two at once have to be narrower to fit in the pan, so they are 1.5 cm thick, which takes [about 4 minutes on each side](https://www.yumsto.com/en/articles/ground-meat-in-a-pan-how-long-to-fry-burgers-patties-and-meat-for-sauce).
+- Salting each side of a burger just before it cooks: [America's Test Kitchen](https://www.americastestkitchen.com/how-tos/6586-when-to-salt-burgers)
 - Nothing but beef in a burger: [Serious Eats](https://www.seriouseats.com/the-burger-labs-top-ten-tips-for-better-burgers)
-- Salting each side just before it cooks: [America's Test Kitchen](https://www.americastestkitchen.com/how-tos/6586-when-to-salt-burgers)
-- Mushrooms under the melted cheese: [America's Test Kitchen](https://www.americastestkitchen.com/recipes/16422-mushroom-and-horseradish-cheeseburgers)
-- Keeping a cooked burger and heating it up: [USDA](https://ask.usda.gov/s/article/Can-I-refrigerate-or-freeze-leftover-cooked-hamburgers) and [Let's Foodie](https://letsfoodie.com/how-to-reheat-burgers)
-
-The steak, the salmon and the burger have been cooked from this page so far. The times for everything else come from these recipes and the heat model.
-
-All of them
-
+- Butter before milk in the mash: [Serious Eats](https://www.seriouseats.com/mash-made-in-heaven-tips-for-making-better-mashed-potatoes), and potatoes that mash well: [The Good Carb](https://thegoodcarb.com.au/potato-types)
+- Half a packet of rice at a time: [the label](https://www.coles.com.au/product/4854380) says to heat it only once, and to use an opened packet within 1 or 2 days
+- When meat and fish are cooked: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/cooking-temperatures), [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures) and [healthdirect](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/food-safety)
+- Egg that's only just cooked, and who should skip it: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/eggs-enjoy-safely/higher-risk-dishes)
+- Keeping a cooked burger: [USDA](https://ask.usda.gov/s/article/Can-I-refrigerate-or-freeze-leftover-cooked-hamburgers)
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
 - Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers). The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
