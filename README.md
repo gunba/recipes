@@ -9,6 +9,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 - [Butter chicken](https://gunba.github.io/recipes/#curry)
 - [Cheeseburger with garlic mushrooms](https://gunba.github.io/recipes/#burger)
 - [Carbonara](https://gunba.github.io/recipes/#carbonara), with guanciale or whatever the shop has
+- [Spam musubi](https://gunba.github.io/recipes/#musubi) from Hawaii, with boiled eggs
 
 ## The design
 
@@ -31,14 +32,14 @@ The recipes are written for two electric cookers that stand on the bench, and no
 | [Sunbeam SKM4000DF](https://www.sunbeam.com.au/media/pdf_files/SKM4000DF_Sunbeam-DiamondForce-Skillet-User-Guide.pdf) pan, 25 cm | Temperature | Used for |
 | --- | --- | --- |
 | MAX | 190 to 210°C | Heating the pan, browning |
-| Between MED and MAX | 150 to 175°C | Butter, greens, mushrooms, salmon, chicken |
-| MED | 120 to 140°C | Sauces with cream or honey, and when it smokes |
+| Between MED and MAX | 150 to 175°C | Butter, greens, mushrooms, salmon, chicken, Spam |
+| MED | 120 to 140°C | Sauces with cream, honey or sugar, and when it smokes |
 | MIN | 50 to 70°C | Warming the pan for carbonara. It goes off again before the eggs go in |
 
 | [Sunbeam DF4500A](https://www.manualslib.com/manual/715533/Sunbeam-Df4500.html) pot, 5 litres | Temperature | Used for |
 | --- | --- | --- |
 | 6 | 160°C | Boiling water with the lid on |
-| 4 | 140°C | Pasta |
+| 4 | 140°C | Pasta, eggs |
 | 3 | 125°C | Gentle bubbles |
 
 From their manuals: the pan needs several minutes to reach an even heat, and it can't be moved while it's hot. Metal scratches it, so checks with a knife or fork happen on a plate. The pot has a wire basket that hooks on its rim, so nobody has to pour out boiling water.
@@ -60,6 +61,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `MEATS`: how to dry, cook and check the steak, the salmon and the chicken. The minutes for each thickness are above it.
 - `BURGERS`: how many burgers to make. The second one can be for the fridge, for somebody else, or for the same bun.
 - `PLATES`, `PORK` and `CHEESES`: how much carbonara to make, and what the shop had for it. The amounts for half a plate, 1 plate and 2 plates are in lists next to them.
+- `MUSUBI` and `YOLK`: who the Spam musubi are for, and how long each kind of yolk takes.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
 Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
@@ -75,7 +77,7 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | `name` | One or two words for the button on the front page |
 | `slots` | The options for each part that can be swapped, such as `sauce`, `greens` and `side`, or `burgers` and `plates` for how many |
 | `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
-| `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means), `cm` (thicknesses, drawn at real size) or `min` (minutes, such as the ones on a packet), and `usual` is what it starts on |
+| `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means), `cm` (thicknesses, drawn at real size) or `min` (minutes, such as the ones on a packet), and `usual` is what it starts on. `says` puts it in words when its name doesn't fit in a sentence |
 | `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, a thickness in centimetres, and minutes as they are. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |
 | `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
 | `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
@@ -138,6 +140,7 @@ For more than one dinner:
 - Salting each side of a burger just before it cooks: [America's Test Kitchen](https://www.americastestkitchen.com/how-tos/6586-when-to-salt-burgers)
 - Nothing but beef in a burger: [Serious Eats](https://www.seriouseats.com/the-burger-labs-top-ten-tips-for-better-burgers)
 - Butter before milk in the mash: [Serious Eats](https://www.seriouseats.com/mash-made-in-heaven-tips-for-making-better-mashed-potatoes), and potatoes that mash well: [The Good Carb](https://thegoodcarb.com.au/potato-types)
+- An opened tin: [Food Standards Australia New Zealand](https://www.foodstandards.gov.au/consumer/prevention-of-foodborne-illness/cannedfoods) says to keep the rest in a container in the fridge, and [Spam](https://www.spam-ph.com/faq/) says to eat it within a few days
 - Half a packet of rice at a time: [the label](https://www.coles.com.au/product/4854380) says to heat it only once, and to use an opened packet within 1 or 2 days
 - When meat and fish are cooked: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-safety-home/cooking-temperatures), [Food Safety Information Council](https://www.foodsafety.asn.au/safe-cooking-temperatures) and [healthdirect](https://www.healthdirect.gov.au/healthy-living/food-and-nutrition/food-safety)
 - Egg that's only just cooked, and who should skip it: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/eggs-enjoy-safely/higher-risk-dishes)
@@ -145,6 +148,6 @@ For more than one dinner:
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
 - Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers). The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
-- Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd)
+- Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd), and [the label](https://www.coles.com.au/product/spam-classic-ham-340g-118521) for Spam
 
 The photos are computer-made. The headings are set in [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font License in `fonts/OFL.txt`.
