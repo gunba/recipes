@@ -604,11 +604,16 @@ function homePage(plan, part) {
     <div><nav class="tabs">${RECIPES.map(r => `<button class="sign" data-act="show" data-id="${r.id}" aria-pressed="${r === recipe}">${thumb(planFor(r).clock.at(-1).photo)}${r.name}</button>`).join("")}</nav>
       <h1 class="sign">${title}</h1></div>
     <div class="room">${dial}</div>
-    <div><p class="caption sign">${caption}</p><p class="hint">Swap a yellow word. Tap a photo to see how.</p></div>
+    <div><p class="caption sign">${caption}</p><p class="hint">Makes ${meals()}. Tap a yellow word or photo.</p></div>
     <div><div class="pair"><button class="sign" data-act="open" data-page="shop">Shop</button><button class="main sign" data-act="cook">${cook ? "Carry on" : "Cook"}</button></div>
       <div class="links"><button data-act="open" data-page="words">Read it in words</button>${plan.later ? `<button data-act="part" data-part="later">${plan.later.name}</button>` : ""}${cook ? `<button data-act="restart">${same ? "Start again" : "Cook this instead"}</button>` : ""}</div></div></main>`;
   const tabs = $(".tabs"), tab = $(".tabs [aria-pressed=true]");
   tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+}
+
+function meals() {
+  const count = recipe.makes(chosen(recipe));
+  return count + (count === 1 ? " meal" : " meals");
 }
 
 // The other options for one part of the dinner
@@ -629,7 +634,7 @@ function shopPage() {
   const instead = ({ slot }) => slot ? recipe.slots[slot].filter(id => id !== chosen(recipe)[slot]).map(id => [id, SLOTS[slot].from[id]]).filter(([, part]) => (part.items?.[0] ?? part.item)?.photo) : [];
   const press = item => `data-act="tick" data-item="${item.id}" aria-pressed="${isTicked(item)}"`;
   $("#app").innerHTML = `<main class="page shop">
-    <header><div><p class="sign">${titleOf(planFor(recipe), chosen(recipe))}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
+    <header><div><p class="sign">${titleOf(planFor(recipe), chosen(recipe))}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">For ${meals()}. Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
     <div class="goods">${buy.map(item => `<button ${press(item)}><div class="disc"><div class="food">${picture(item.photo)}</div>${rim()}</div><span class="sign">${item.name}</span><span class="muted">${item.buy}</span></button>`).join("")}</div>
     <h2 class="sign">If they don't have it</h2>
     ${buy.filter(item => item.slot).map(item => `<div class="swaps"><p><b>${item.name}:</b> <span class="muted">${item.or ? item.or + " Or tap one to swap to it." : "tap one to swap to it."}</span></p>
@@ -651,7 +656,7 @@ function wordsPage(plan) {
   $("#app").innerHTML = `<main class="page text">
     <button data-act="close">‹ Back</button>
     <h1 class="sign">${titleOf(plan, all)}</h1>
-    <h2 class="sign">What goes in</h2>
+    <h2 class="sign">What goes in, for ${meals()}</h2>
     <ul class="trouble">${recipe.amounts(all).map(amount => `<li>${capital(amount)}</li>`).join("")}</ul>
     <h2 class="sign">What makes it taste amazing</h2>
     <ol>${recipe.flavour(all).map(([what, why]) => `<li><b>${what}</b> ${why}</li>`).join("")}</ol>

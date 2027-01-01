@@ -14,7 +14,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 ## The design
 
 - **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1. The steps, the times, the shopping list and the photo of the plate follow.
-- **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. Tapping a part explains how to do it, and Next reads through the whole hour.
+- **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. It says when you'd eat, and how many meals the recipe makes. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
 - **The time at the pan runs by itself.** One tap starts it, and then the food goes in. Each change comes with a new photo, a flash and a short sound, and the plate opens at the end. Greasy hands never need to touch the phone.
@@ -61,7 +61,7 @@ From their manuals: the pan needs several minutes to reach an even heat, and it 
 - `MEATS`: how to dry, cook and check the steak, the salmon and the chicken. The minutes for each thickness are above it.
 - `BURGERS`: how many burgers to make. The second one can be for the fridge, for somebody else, or for the same bun.
 - `PLATES`, `PORK` and `CHEESES`: how much carbonara to make, and what the shop had for it. The amounts for half a plate, 1 plate and 2 plates are in lists next to them.
-- `MUSUBI` and `YOLK`: who the Spam musubi are for, and how long each kind of yolk takes.
+- `MUSUBI` and `YOLK`: how many meals of Spam musubi to make, and how long each kind of yolk takes. A whole tin makes 4 meals, and half of them go in the freezer.
 - `meatPlan` puts a meat, a sauce, greens and a side together into one dinner. The other dinners have a plan of their own, and take their greens and side from the same lists.
 
 Greens cook in the pan after the meat, in the same butter. When mushrooms or a sauce need the pan, the greens go in the microwave, as late as they can, so that they're still hot on the plate. Edamame come frozen in their pods, and always go in the microwave. Without mushrooms to wait for, that's just before the oil goes in the pan. A side that is boiled in the pot starts first, because the pot and the pan aren't used at the same time.
@@ -80,7 +80,8 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means), `cm` (thicknesses, drawn at real size) or `min` (minutes, such as the ones on a packet), and `usual` is what it starts on. `says` puts it in words when its name doesn't fit in a sentence |
 | `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, a thickness in centimetres, and minutes as they are. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |
 | `items` | A function that returns the shopping list. `group` is `fresh`, `keeps` or `home`. Items with a photo are for buying, `or` says what to get if the shop doesn't have it, and `slot` names the part that it belongs to. Reuse the same `id` for the same food |
-| `amounts`, `food` | Functions that return what goes in, and its grams of protein, grams of fibre and Calories |
+| `makes` | A function that returns how many meals it makes |
+| `amounts`, `food` | Functions that return what goes in, and the grams of protein, grams of fibre and Calories of one meal |
 | `from` | A function that returns whose recipes it comes from: for each one its name, its address and what it was used for. `sources` adds the ones of the sauce, the greens, the side and the leftovers |
 | `shopSize` | A length in centimetres and its name, drawn at real size on the shopping list |
 | `flavour`, `small`, `notes`, `video` | The page in words. `flavour` is a function, and `small` says what to do for a small dinner |
@@ -130,6 +131,7 @@ Every dinner names its recipes at the end of its page in words, under "Where it 
 What isn't from a recipe was worked out for this page:
 
 - The minutes in this pan. For steak, salmon and chicken they come from a heat model of the pan, which matches [Mäkidal's table](https://makidal.com.au/learn/how-to-cook-the-perfect-steak) for a hotter one. They haven't been checked with a thermometer.
+- The minutes for 2 mugs of rice in the microwave, and for musubi that are still frozen.
 - The order of the steps, so that one cooker runs at a time and everything is hot at the end.
 - The amounts for one plate, scaled down from recipes for four. The garlic mushrooms get more butter than their recipe, because that butter is also the sauce.
 
@@ -148,7 +150,7 @@ For more than one dinner:
 - Keeping a cooked burger: [USDA](https://ask.usda.gov/s/article/Can-I-refrigerate-or-freeze-leftover-cooked-hamburgers)
 - A pan on fire: [Fire and Rescue NSW](https://www.fire.nsw.gov.au/fire-safety/home-fire-safety/topics/cooking-fire-safety) and [SA Metropolitan Fire Service](https://mfs.sa.gov.au/community-safety/safety-and-education/fact-sheets/cooking-safety)
 - Keeping raw meat and fish: [CSIRO](http://www.csiro.au/en/research/production/food/Refrigerating-foods) and [NSW Government](https://www.nsw.gov.au/health-and-wellbeing/healthy-living/healthy-eating/making-food-last-longer)
-- Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers). The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
+- Leftovers: [NSW Food Authority](https://www.foodauthority.nsw.gov.au/consumer/food-extra-care/leftovers) says 3 days in the fridge, and 2 for cooked rice and pasta. The minutes for heating them are worked out for one plate at 800 W, and nobody has tried them yet.
 - Protein, fibre and energy: [Australian Food Composition Database, release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd), [the label](https://www.coles.com.au/product/spam-classic-ham-340g-118521) for Spam, and the [USDA](https://fdc.nal.usda.gov/food-details/168411/nutrients) for edamame
 
 The photos are computer-made. The headings are set in [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font License in `fonts/OFL.txt`.

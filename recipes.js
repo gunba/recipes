@@ -149,7 +149,8 @@ const afterDinner = (keep, pot) => ({
 });
 // Heating up what was kept: one plate, in a microwave of 800 W
 const leftovers = (photo, how) => ({ id: "later", photo, name: "Heat the leftovers", how });
-const KEEP = "Put any leftovers in the fridge within 2 hours. They keep for 3 days. To heat them, open this page again and tap <b>Heat the leftovers</b>.";
+// Cooked pasta and rice keep for 2 days, and other food for 3
+const keepFor = days => `Put any leftovers in the fridge within 2 hours. They keep for ${days} days. To heat them, open this page again and tap <b>Heat the leftovers</b>.`;
 const COVER_IT = "Cover it with a microwave cover or some paper towel.", MORE_HEAT = "If it isn't, give it another 30 seconds.";
 const RICE_WITH_IT = "For rice with it, put half a packet in a bowl with a spoonful of water. Cover it, and give it 1 minute.";
 
@@ -815,7 +816,7 @@ const meatPlan = meat => c => {
       wrong: [...M.wrong(c), ...(S.mushrooms ? [WET_MUSHROOMS] : []), ...(creamy ? [LUMPY, THIN] : []), ...(soy ? [["Sauce going black", "Turn the pan off at the wall and stir in a splash of water."]] : []), BLACK_BUTTER, SMOKING, FIRE],
     },
     ...plates,
-    afterDinner(KEEP + (once ? ` Throw away any ${once} that's left, because it shouldn't be heated twice.` : ""), D.pot),
+    afterDinner(keepFor(c.side === "pasta" ? 2 : 3) + (once ? ` Throw away any ${once} that's left, because it shouldn't be heated twice.` : ""), D.pot),
   ]), later: leftovers(full, [...M.reheat(rest), ...(c.side === "rice" ? [RICE_WITH_IT] : [])]) };
 };
 const meatItems = meat => c => [MEATS[meat].item, ...extras(c), ...SAUCES[c.sauce].items, BUTTER, GARLIC_BULB, ...(needsLemon(c) ? [LEMON] : []), ...kitchen(c), ...MEATS[meat].tools];
@@ -925,7 +926,7 @@ function stroganoffPlan(c) {
       G.on && ["greens", greensOn(c)],
       ["main", { id: "plate-main", do: "Stroganoff on top", how: [`Spoon about half of it onto the plate${side ? `, next to the ${side} and a little over it` : ""}.`, "Leave the rest in the pan. It's tomorrow's dinner.", LAST_BIT] }],
     ]),
-    keep: `Put the rest of the stroganoff${pasta ? " and the pasta" : ""} in a container, and in the fridge within 2 hours. It keeps for 3 days. To heat it, open this page again and tap <b>Heat the leftovers</b>.`,
+    keep: `Put the rest of the stroganoff${pasta ? " and the pasta" : ""} in a container, and in the fridge within 2 hours. It keeps for ${pasta ? 2 : 3} days. To heat it, open this page again and tap <b>Heat the leftovers</b>.`,
   }), later: leftovers(plate(side && D.on, "on-stroganoff"), [
     freshGreens(c),
     `Put the stroganoff${pasta ? " and the pasta" : ""} in a bowl, and stir in a splash of water. Cover it with a microwave cover or a plate.`,
@@ -1299,30 +1300,46 @@ function carbonaraPlan(c) {
 
 /* ---------- Spam musubi ---------- */
 
-// Half a tin and 1 mug of rice make 4. The ones for the next day get their nori after they're heated, because it goes soft in the fridge.
+// A meal is 2 of them, and a tin makes 8. The ones for later get their nori after they're heated, because it goes soft in the fridge.
 const MUSUBI = {
-  later: { name: "2 now, 2 later", word: "4 Spam musubi", means: "2 of them go in the fridge", photo: "plate-wrapped" },
-  people: { name: "2 people", word: "4 Spam musubi", means: "2 each", photo: ["plate", "on-musubis"] },
+  batch: { name: "4 meals", word: "8 Spam musubi", means: "A whole tin. Half of them go in the freezer", photo: "plate-wrapped-6", meals: 4 },
+  later: { name: "2 meals", word: "4 Spam musubi", means: "Half a tin. 2 of them go in the fridge", photo: "plate-wrapped", meals: 2 },
+  people: { name: "2 people", word: "4 Spam musubi", means: "2 each, from half a tin", photo: ["plate", "on-musubis"], meals: 2 },
 };
 // The yolks to choose from: their layer on the plate, and the minutes in boiling water for a large egg from the fridge
 const YOLK = [["runny", 6], ["soft", 8], ["hard", 10]];
 
 // The pot, the microwave and the pan come one after another, so that the rice and the Spam are both warm when they're put together.
-// The rice soaks while the eggs cook.
+// The rice soaks while the eggs cook. The ones for later are shaped first, so that the ones to eat now are warm and their nori is crisp.
 function musubiPlan(c) {
-  const people = c.musubi === "people", [yolk, minutes] = YOLK[c.yolk], G = GREENS[c.greens], greens = greensJob(c), prep = greensPrep(c), salad = c.greens === "salad";
-  const eggs = `on-eggs-${yolk}${G.on ? "-side" : ""}`, EAT = "Pick the musubi up with your hands to eat them.";
+  const batch = c.musubi === "batch", people = c.musubi === "people", [yolk, minutes] = YOLK[c.yolk], G = GREENS[c.greens], greens = greensJob(c), prep = greensPrep(c), salad = c.greens === "salad";
+  const eggs = `on-eggs-${yolk}${G.on ? "-side" : ""}`, EAT = "Pick the musubi up with your hands to eat them.", [open, covered] = batch ? [15, 5] : [9, 4];
+  // Only 4 slices fit in the pan. A whole tin is browned in two lots before any glaze goes in, because sugar that's left in the pan would burn.
   const run = timeline(FRY, add => {
-    add(45, { photo: "pan-spam-0", do: "Spam in", more: "Lay the 4 slices down away from you, with a gap between them." });
-    add(135, { photo: "pan-spam-0", do: "Leave it alone", more: "It goes brown and crisp where it touches the pan. If it spits a lot, turn the dial down to MED." });
-    add(45, { flip: true, photo: "pan-spam-1", do: "Flip the slices", more: "Turn them over one at a time with the egg flip. They should be brown and crisp, like this. If they're still pink, press +1 min.", again: { photo: "pan-spam-0" } });
-    add(100, { photo: "pan-spam-1", do: "Leave it alone again", more: "Now the other side goes brown. Stir the glaze once more, because the sugar sinks to the bottom." });
+    const brown = (slicesIn, meanwhile) => {
+      add(45, { photo: "pan-spam-0", ...slicesIn });
+      add(135, { photo: "pan-spam-0", do: "Leave it alone", more: "It goes brown and crisp where it touches the pan. If it spits a lot, turn the dial down to MED." });
+      add(45, { flip: true, photo: "pan-spam-1", do: "Flip the slices", more: "Turn them over one at a time with the egg flip. They should be brown and crisp, like this. If they're still pink, press +1 min.", again: { photo: "pan-spam-0" } });
+      add(100, { photo: "pan-spam-1", do: "Leave it alone again", more: "Now the other side goes brown. " + meanwhile });
+    };
+    const glaze = (seconds, glazeIn) => {
+      add(seconds, { photo: "pan-spam-2", ...glazeIn });
+      add(60, { photo: "pan-spam-3", do: "Keep turning the slices", more: "Turn them over and over in the glaze. In about a minute it gets sticky and coats them, like this." });
+      add(30, { photo: "pan-spam-3", again: { photo: "pan-spam-2", heat: LOW }, do: "Is it like syrup?", more: "The glaze should stick to the slices and hardly run any more. If it's still thin, press +1 min." });
+    };
+    const STIR = "Stir the glaze once more, because the sugar sinks to the bottom.";
+    if (batch) {
+      brown({ do: "4 slices in", more: "Lay 4 of the slices down away from you, with a gap between them. The others wait on their plate." }, "Get a clean plate ready for these 4.");
+      brown({ photo: "plate-spam-brown", do: "Swap them for the other 4", more: "Put the brown slices on the clean plate, like this. Then lay the other 4 in the pan, with a gap between them." }, STIR);
+    } else brown({ do: "Spam in", more: "Lay the 4 slices down away from you, with a gap between them." }, STIR);
     add(35, { photo: "pan-spam-1", heat: LOW, do: "Turn the dial down to MED", more: "Sugar burns in a pan that's too hot. Have the glaze in your hand for the next step." });
-    add(30, { photo: "pan-spam-2", do: "Pour the glaze in", more: "Pour all of it in between the slices. It bubbles up straight away, like this." });
-    add(60, { photo: "pan-spam-3", do: "Keep turning the slices", more: "Turn them over and over in the glaze. In about a minute it gets sticky and coats them, like this." });
-    add(30, { photo: "pan-spam-3", again: { photo: "pan-spam-2", heat: LOW }, do: "Is it like syrup?", more: "The glaze should stick to the slices and hardly run any more. If it's still thin, press +1 min." });
+    if (batch) {
+      glaze(30, { do: "Pour half of the glaze in", more: "Pour it in between the slices, and keep the other half for the next 4. It bubbles up straight away, like this." });
+      glaze(50, { do: "Swap them. Rest of the glaze in", more: "Put the shiny slices on the empty plate. Lay the other 4 in the pan, and pour the rest of the glaze in straight away." });
+    } else glaze(30, { do: "Pour the glaze in", more: "Pour all of it in between the slices. It bubbles up straight away, like this." });
     add(15, { photo: "pan-spam-3", heat: PAN_OFF, do: "Pan off", more: PAN_IS_OFF });
-    add(40, { photo: "plate-spam", do: "Spam out", more: "Put it back on its plate, which is fine because it was cooked already. Scrape the glaze over it with the wooden spoon." });
+    add(40, batch ? { photo: "plate-spam-8", do: "Spam out", more: "Put it on the plate with the others. Scrape the glaze over all 8 with the wooden spoon." }
+      : { photo: "plate-spam", do: "Spam out", more: "Put it back on its plate, which is fine because it was cooked already. Scrape the glaze over it with the wooden spoon." });
   });
   const frames = [
     { photo: ["plate", `on-eggs-${yolk}-big`], do: c.greens === "asparagus" ? "Your eggs and asparagus" : "How do you like your eggs?", more: c.greens === "asparagus" ? "Tap these until they're right." : "Tap this until the photo looks right.",
@@ -1333,18 +1350,19 @@ function musubiPlan(c) {
       "It boils in about 10 minutes. This page counts them.",
     ], onLeave: { id: "water", minutes: 10, photo: "pot-water", rings: true }, wrong: [NO_POWER("pot")] },
     { id: "rinse", photo: "bowl-rice-rinse", do: "Rinse the rice", takes: 4, spot: "Rinse the rice", how: [
-      "Put 1 mug of rice (200 g) in a big bowl that can go in the microwave.",
+      batch ? "Put 2 mugs of rice (400 g) in the biggest bowl you have that can go in the microwave." : "Put 1 mug of rice (200 g) in a big bowl that can go in the microwave.",
       "Cover it with cold tap water, and stir it with your hand. The water goes white.",
       "Pour the water off slowly, with your hand in front of the rice. Do all of that 3 times.",
-      "The last time, pour off as much as you can. Then add 1½ mugs of cold water, with the same mug.",
-      "Leave the bowl on the bench. The rice soaks until the eggs are done.",
-    ], wrong: [["The water is still cloudy", "That's fine after 3 times. It only has to be clearer than the first time."]] },
-    { id: "slice", photo: "board-spam", do: "Slice the Spam", size: [1, "Slice"], takes: 5, spot: "Slice the Spam", how: [
+      `The last time, pour off as much as you can. Then add ${batch ? "3" : "1½"} mugs of cold water, with the same mug.`,
+      "It should be less than half full, because it bubbles up later. Leave it on the bench to soak until the eggs are done.",
+    ], wrong: [["The bowl is fuller than that", batch ? "It would boil over. Move half of the rice and water to another bowl, and cook them one after the other: 9 minutes, then 4 with a plate on." : "Use a bigger one, so that it doesn't boil over."], ["The water is still cloudy", "That's fine after 3 times. It only has to be clearer than the first time."]] },
+    { id: "slice", photo: batch ? "board-spam-8" : "board-spam", do: "Slice the Spam", size: [1, "Slice"], takes: 5, spot: "Slice the Spam", how: [
       "Pull the ring, and take the lid off the tin. Its edges are sharp.",
       "Run a table knife around the meat. Then shake the block out of the tin, onto the board.",
       "Lay the block on its biggest side. Every slice should have the shape of the tin, like in the photo.",
-      "Cut the block in half. Cut one half in half again, and then both pieces once more. That makes 4 slices, 1 cm thick.",
-      "Put the slices on a plate, and the other half in a container in the fridge. Wipe the board dry. Keep the tin.",
+      batch ? "Cut the block in half. Cut both halves in half again, and then every piece once more. That makes 8 slices, about 1 cm thick."
+        : "Cut the block in half. Cut one half in half again, and then both pieces once more. That makes 4 slices, 1 cm thick.",
+      batch ? "Put the slices on a plate. Wipe the board dry, and keep the tin." : "Put the slices on a plate, and the other half in a container in the fridge. Wipe the board dry. Keep the tin.",
     ], wrong: [["The block is stuck", "Hold the closed end of the tin under hot water for a minute, and shake it again."], ["Uneven slices", "That's fine. The thin ones just get crisper."]] },
     { waits: "water", photo: "pot-water", do: "Nothing to do", more: "The water is getting hot.", prompt: "It rings when it should be boiling" },
     { id: "eggs", photo: "basket-eggs", do: "Eggs in", heat: PASTA, prompt: "Tap when they're in", uses: "water", takes: 2, spot: "Boil the eggs", how: [
@@ -1355,7 +1373,7 @@ function musubiPlan(c) {
     ], onLeave: { id: "eggs", minutes, photo: "basket-eggs", rings: true }, wrong: [["An egg cracked", "Leave it in. A bit of the white comes out, and the rest is fine to eat."],
       ["They stick out of the water", "That's fine with the lid on, because the steam cooks them too."], ["Hardly any bubbles", "Turn the dial up to 5."]] },
     { id: "ready", photo: "board-glaze", do: "Mix the glaze, line the tin", takes: 3, spot: "Mix the glaze, line the tin", labels: [[29, 25, "Glaze"], [70, 17, "Tin"]], how: [
-      "<b>Glaze:</b> stir 2 big spoonfuls of soy sauce and 1½ of brown sugar in a small bowl.",
+      `<b>Glaze:</b> stir ${batch ? "4 big spoonfuls of soy sauce and 3" : "2 big spoonfuls of soy sauce and 1½"} of brown sugar in a small bowl.`,
       "<b>Tin:</b> wash it and dry it. You shape the rice in it, so line it with a long piece of cling wrap that hangs over the sides.",
       "<b>Next to the pan:</b> the plate of Spam, the glaze, a plastic egg flip and a wooden spoon.",
     ] },
@@ -1368,14 +1386,14 @@ function musubiPlan(c) {
       "Move the eggs to a big bowl of cold tap water with a spoon. That stops them from cooking.",
     ] },
     { id: "rice", photo: "bowl-rice-water", do: "Rice in the microwave", prompt: "Tap when it's running", takes: 1, spot: { id: "cook-rice", photo: "bowl-rice-holes", name: "Cook the rice", frames: ["rice", "cover"] }, how: [
-      "Put the bowl of rice in the microwave, with its water. Don't cover it. The water bubbles up, so the bowl should be less than half full.",
-      `On full power, give it ${press(9)}.`,
-    ], onLeave: { id: "rice", minutes: 9, photo: "bowl-rice-water", rings: true } },
-    { id: "nori", photo: "board-sprinkle", do: "Nori and sprinkle", takes: 3, spot: { id: "peel", photo: "board-sprinkle", name: people ? "Mix the sprinkle, peel the eggs" : "Mix the sprinkle, peel 2 eggs" }, labels: [[26, 12, "Nori"], [69, 26, "Sprinkle"]], how: [
-      `<b>Nori:</b> with dry hands, fold ${people ? "2 sheets" : "1 sheet"} in three, like a letter, and cut along the folds.`,
-      "<b>Sprinkle:</b> crumble 1 of the strips into a small bowl, until the bits are as small as grains of rice. Scissors work too.",
-      "Stir in 1 big spoonful of roasted sesame seeds, a big pinch of salt and a big pinch of sugar.",
-      `The other ${people ? 5 : 2} strips go around the musubi${people ? ", and 1 of them is a spare" : ""}. Put them back in the packet for now, so that they stay dry.`,
+      "Put the bowl of rice in the microwave, with its water. Don't cover it.",
+      `On full power, give it ${press(open)}.`,
+    ], onLeave: { id: "rice", minutes: open, photo: "bowl-rice-water", rings: true } },
+    { id: "nori", photo: batch || people ? "board-sprinkle-4" : "board-sprinkle", do: "Nori and sprinkle", takes: 3, spot: { id: "peel", photo: "board-sprinkle", name: people ? "Mix the sprinkle, peel the eggs" : "Mix the sprinkle, peel 2 eggs" }, labels: [[26, 12, "Nori"], [69, 26, "Sprinkle"]], how: [
+      `<b>Nori:</b> with dry hands, fold ${batch || people ? "2 sheets" : "1 sheet"} in three, like a letter, and cut along the folds.`,
+      `<b>Sprinkle:</b> crumble ${batch ? 2 : 1} of the strips into a small bowl, until the bits are as small as grains of rice. Scissors work too.`,
+      `Stir in ${batch ? "2 big spoonfuls of roasted sesame seeds, and 2 big pinches each of salt and sugar" : "1 big spoonful of roasted sesame seeds, a big pinch of salt and a big pinch of sugar"}.`,
+      `${batch ? "The other 4 strips are for today's 2 musubi and tomorrow's 2" : people ? "The other 5 strips go around the musubi, and 1 of them is a spare" : "The other 2 strips go around the musubi"}. Put them back in the packet for now, so that they stay dry.`,
     ], wrong: [["You have a jar of furikake", "Use that, and skip the mixing. It's the same kind of sprinkle, ready-made."], ["No sesame seeds", "Leave the sprinkle out. Most recipes call it optional."]] },
     { id: "peel", photo: "board-eggs", do: people ? "Peel the eggs" : "Peel 2 eggs", takes: people ? 5 : 4, how: [
       "Feel the water that the eggs are in. If it's warm, change it, and wait another minute.",
@@ -1392,41 +1410,45 @@ function musubiPlan(c) {
     { id: "cover", photo: "bowl-rice-holes", do: "Is the water gone?", prompt: "Tap when it's running again", uses: "rice", takes: 1, how: [
       "Look into the bowl. The water on top should be gone, with small holes in the rice, like this. If it's still wet, give it 1 more minute (press +30s twice).",
       "Leave the bowl in there, because it's very hot. Put a plate on top of it.",
-      `Give it another ${press(4)}. Then leave it where it is, with the plate on. The rice gets soft in its own steam.`,
+      `Give it another ${press(covered)}. Then leave it where it is, with the plate on. The rice gets soft in its own steam.`,
     ], notYet: { name: "Still wet", id: "rice", minutes: 1, photo: "bowl-rice-water", rings: true } },
     PAN_WAIT,
     { id: "spam", photo: "pan-spam-3", do: "What happens at the pan", ahead: true, heat: FRY, prompt: "Tap, then put the Spam in", uses: "pan", takes: 1, spot: { id: "fry", photo: "pan-spam-3", name: "Fry the Spam", frames: ["heat", "spam"] }, how: [
       `When the Spam goes in, this page runs by itself for ${Math.round(run.seconds / 60)} minutes. It beeps when there's something to do.`,
-      "The slices get about 3 minutes on each side. Then the glaze goes in, and it gets sticky in a minute or two.",
-      "Did you get Spam Lite? Spread a teaspoon of oil in the pan first. The other kinds don't need any.",
+      ...(batch ? ["Only 4 slices fit at a time. Each lot gets 3 minutes on each side.", "Then the dial goes down, and each lot gets half of the glaze for a minute or two."]
+        : ["The slices get about 3 minutes on each side. Then the glaze goes in, and it gets sticky in a minute or two."]),
+      "Did you get Spam Lite? Spread a teaspoon of oil in the pan first.",
     ] },
     { run, do: "At the pan", wrong: [["Still pale", "Press +1 min. Each slice should lie flat on the pan."], ["Spitting a lot", "Turn the dial down to MED, and stand back."],
       ["Glaze going black", "Turn the pan off at the wall, and take the Spam out straight away. Burnt sugar is bitter."], SMOKING, FIRE] },
     { id: "press", photo: "board-tin", do: "Press rice into the tin", takes: 3, spot: { id: "shape", photo: "board-wrap-2", name: "Shape the musubi" }, size: [2.5, "High"], how: [
       "Take the rice out of the microwave with a towel, because the bowl is hot. Lift the plate off, away from you.",
-      "Stir the rice once. Then cut it into 4 equal parts with the spoon, like a cake.",
+      `Stir the rice once. Then cut it into ${batch ? 8 : 4} equal parts with the spoon, like a cake.`,
       "Stand the lined tin on the board. Put 1 part in, and press it flat and firm with the back of a wet spoon, about 2.5 cm high.",
       "Lift the block of rice out by the cling wrap, and put it on the board.",
     ], wrong: [["The rice falls apart", "Press it harder, while it's still warm. If it looks dry, sprinkle a few drops of water on it."]] },
-    { id: "wrap", photo: "board-wrap-1", do: "Rice and Spam on the nori", takes: 1, how: [
+    ...(people ? [] : [{ id: "save", photo: batch ? "plate-wrapped-6" : "plate-wrapped-2", do: batch ? "Wrap 6 for later" : "Wrap 2 for tomorrow", takes: batch ? 9 : 3, how: [
+      "Scatter a teaspoon of the sprinkle over the rice, and lay a slice of Spam on top. Leave the nori off, because it goes soft in the fridge.",
+      "Fold the cling wrap tightly around it all, and put it on a plate to cool down.",
+      `Line the tin with a new piece of cling wrap, and make ${batch ? 5 : 1} more in the same way. The last 2 parts of the rice are for now.`,
+      greens && !G.frozen && `Then put the covered bowl of ${G.word} in the microwave, and give it ${press(G.wave(c))}.`,
+    ].filter(Boolean) }, ...(G.frozen ? [fromFreezer(c, "the plate from the rice", `The ${G.word} cook while you make yours.`)] : [])]),
+    { id: "wrap", photo: "board-wrap-1", do: "Rice and Spam on the nori", takes: people ? 1 : 2, how: [
+      ...(people ? [] : ["Now make your own. Press another part of the rice into the lined tin, and lift it out."]),
       "With dry hands, take a strip of nori out of the packet. Lay it on a dry part of the board, with its shiny side down.",
       "Put the rice across the middle of it, without the cling wrap.",
       "Scatter a teaspoon of the sprinkle over the rice, and lay a slice of Spam on top.",
     ] },
-    { id: "fold", photo: "board-wrap-2", do: "Wrap it tightly", takes: 1, how: [
+    { id: "fold", photo: "board-wrap-2", do: "Wrap it tightly", takes: people ? 1 : 3, how: [
       "Pull one end of the nori up over the Spam, and then the other end over that, as tight as you can.",
       "Put a drop of water under the last end, and press it down. It sticks by itself.",
-      people ? "Put it on a dinner plate." : "Put it on your dinner plate.",
+      people ? "Put it on a dinner plate." : "Put it on your dinner plate, and make one more in the same way.",
     ], wrong: [["The nori tore", "Use another strip, and pull a little less."], ["It doesn't stick", "Use another drop of water, and hold it down for a few seconds."]] },
-    ...(G.frozen ? [fromFreezer(c, "the plate from the rice", `The ${G.word} cook while you make the others.`)] : []),
-    { id: "rest", photo: people ? ["plate", "on-musubis"] : "plate-wrapped", do: people ? "Make the other 3" : "1 more, and 2 for tomorrow", takes: people ? 4 : 5, how: [greens && !G.frozen && `Put the covered bowl of ${G.word} in the microwave, and give it ${press(G.wave(c))}.`, ...(people ? [
-      "Make the other 3 in the same way: rice in the tin, onto the nori, sprinkle, Spam, and wrap. You can use the same piece of cling wrap for all of them.",
-      "Put 2 on each dinner plate.",
-    ] : [
-      "Make one more for your plate in the same way, with the same piece of cling wrap.",
-      "Make tomorrow's 2 without nori, because it goes soft in the fridge. Line the tin with a new piece of cling wrap for each one.",
-      "Lift the rice out, add the sprinkle and the Spam, and fold the cling wrap tightly around it all. Let them cool down on a small plate.",
-    ])].filter(Boolean) },
+    ...(people ? [...(G.frozen ? [fromFreezer(c, "the plate from the rice", `The ${G.word} cook while you make the others.`)] : []),
+      { id: "rest", photo: ["plate", "on-musubis"], do: "Make the other 3", takes: 4, how: [greens && !G.frozen && `Put the covered bowl of ${G.word} in the microwave, and give it ${press(G.wave(c))}.`,
+        "Make the other 3 in the same way: rice in the tin, onto the nori, sprinkle, Spam, and wrap. You can use the same piece of cling wrap for all of them.",
+        "Put 2 on each dinner plate.",
+      ].filter(Boolean) }] : []),
     ...servings({ main: "on-musubi", eggs, greens: G.on }, [
       ["eggs", { id: "plate-eggs", photo: plate("on-musubi", eggs), do: "Eggs beside them", how: [
         people ? "Cut the eggs in half the long way, and put 4 halves on each plate." : "Cut the 2 peeled eggs in half the long way, and put them next to the musubi.",
@@ -1436,6 +1458,7 @@ function musubiPlan(c) {
       G.on && ["greens", { ...greensOn(c, people), photo: plate("on-musubi", eggs, G.on), how: [...greensOn(c, people).how, EAT] }],
     ]),
     afterDinner(people ? "Put any leftovers in the fridge within 2 hours, and eat them the next day. To heat them, open this page again and tap <b>Heat the leftovers</b>."
+      : batch ? "Within 2 hours, put 2 of the wrapped musubi in the fridge for tomorrow. Put the other 4 in the freezer, in a bag or a container. They keep for a month. To heat them, open this page again and tap <b>Heat 2 more</b>."
       : "Put tomorrow's 2 in the fridge within 2 hours, and eat them tomorrow, because the rice gets hard after that. To heat them, open this page again and tap <b>Heat the other 2</b>.", true),
   ];
   const WET_TOWEL = "lay a piece of wet paper towel over them, so that the rice doesn't dry out", HOT = "They should be steaming hot in the middle. If they aren't, give them another 30 seconds.";
@@ -1444,12 +1467,13 @@ function musubiPlan(c) {
     `Microwave them on full power: ${press(1)} for 1, or ${press(2)} for 2. ${HOT}`,
     "The nori goes soft, which is normal. To get it crisp, pull it off before you heat them, and wrap a fresh strip around the hot musubi.",
     "Eat the eggs cold. Never microwave them, because they burst.",
-  ]) : { id: "later", photo: "plate-wrapped", name: "Heat the other 2", how: [
+  ]) : { id: "later", photo: "plate-wrapped", name: batch ? "Heat 2 more" : "Heat the other 2", how: [
+    batch && "Are they in the freezer? Move 2 of them to the fridge the night before.",
     freshGreens(c),
     `Take the cling wrap off. Put both musubi on a plate, and ${WET_TOWEL}.`,
-    `Microwave them on full power for ${press(2)}. ${HOT}`,
-    "Cut a sheet of nori into strips, as you did the first time. Wrap one tightly around each musubi.",
-    "Peel the eggs under water, cut them in half, and eat them cold with a pinch of salt. Never microwave them, because they burst.",
+    `Microwave them on full power for ${press(2)}. ${batch ? `If they're still frozen, give them about ${press(5)}, and turn them over halfway. ` : ""}${HOT}`,
+    batch ? "Wrap a strip of nori tightly around each one. If there are none left in the packet, fold and cut another sheet." : "Cut a sheet of nori into strips, as you did the first time. Wrap one tightly around each musubi.",
+    "Peel the eggs under water, cut them in half, and eat them cold with a pinch of salt. Never microwave them, because they burst." + (batch ? ` If there are none left, boil 2 more in the basket for ${minutes} minutes.` : ""),
   ].filter(Boolean) } };
 }
 
@@ -1464,7 +1488,7 @@ const SLOTS = {
   plates: { from: PLATES, ask: "How many plates?" },
   pork: { from: PORK, ask: "Which pork?" },
   cheese: { from: CHEESES, ask: "Which cheese?" },
-  musubi: { from: MUSUBI, ask: "Who are they for?" },
+  musubi: { from: MUSUBI, ask: "How many meals?" },
 };
 const ANY_GREENS = Object.keys(GREENS), ANY_SIDE = Object.keys(SIDES);
 
@@ -1499,7 +1523,7 @@ const RECIPES = [
   {
     id: "steak", name: "Steak",
     slots: { sauce: ["garlic", "mushrooms", "creamy", "soy"], greens: ANY_GREENS, side: ANY_SIDE },
-    usual: { sauce: "garlic", greens: "asparagus", side: c => c.sauce === "soy" ? "rice" : "mash" },
+    usual: { sauce: "garlic", greens: "asparagus", side: c => c.sauce === "soy" ? "rice" : "mash" }, makes: c => c.count + 1,
     choices: [
       { id: "count", options: [["1 steak", "Keep the other one if you got 2"], ["2 steaks", "Cook both at once"]], usual: 0 },
       { id: "thick", cm: [1, 1.5, 2, 2.5, 3, 3.5, 4], means: THICK, usual: 2.5 },
@@ -1529,7 +1553,7 @@ const RECIPES = [
   {
     id: "salmon", name: "Salmon",
     slots: { sauce: ["lemon", "soy", "mushrooms", "creamy"], greens: ANY_GREENS, side: ANY_SIDE },
-    usual: { sauce: "lemon", greens: "asparagus", side: c => c.sauce === "soy" ? "rice" : "small" },
+    usual: { sauce: "lemon", greens: "asparagus", side: c => c.sauce === "soy" ? "rice" : "small" }, makes: c => c.count + 1,
     choices: [
       { id: "count", options: [["1 piece", "Keep the other one if you got 2"], ["2 pieces", "Cook both at once"]], usual: 0 },
       { id: "skin", options: [["Skin on", "Grey and shiny on one side"], ["No skin", "Orange all over"]], usual: 0 },
@@ -1556,7 +1580,7 @@ const RECIPES = [
   {
     id: "chicken", name: "Chicken",
     slots: { sauce: ["creamy", "soy", "mushrooms", "lemon"], greens: ANY_GREENS, side: ANY_SIDE },
-    usual: { sauce: "creamy", greens: "broccoli", side: c => c.sauce === "soy" ? "rice" : "mash" },
+    usual: { sauce: "creamy", greens: "broccoli", side: c => c.sauce === "soy" ? "rice" : "mash" }, makes: () => 1,
     choices: [STALKS, { id: "thick", cm: [1.5, 2, 2.5, 3], means: THICK, usual: 2 }],
     plan: meatPlan("chicken"), items: meatItems("chicken"), amounts: meatAmounts("chicken"), food: meatFood("chicken"), from: c => sources(c, MEATS.chicken.from),
     flavour: c => [
@@ -1574,7 +1598,7 @@ const RECIPES = [
   {
     id: "stroganoff", name: "Stroganoff",
     slots: { greens: ANY_GREENS, side: ["pasta", "mash", "leftover", "rice", "small", "chunks", "none"] },
-    usual: { greens: "broccoli", side: "pasta" },
+    usual: { greens: "broccoli", side: "pasta" }, makes: () => 2,
     choices: [STALKS],
     plan: stroganoffPlan,
     items: c => forDinners(2, dishItems(c, [
@@ -1607,7 +1631,7 @@ const RECIPES = [
   {
     id: "curry", name: "Butter chicken",
     slots: { greens: ANY_GREENS, side: ["rice", "mash", "leftover", "small", "chunks", "pasta", "none"] },
-    usual: { greens: "broccoli", side: "rice" },
+    usual: { greens: "broccoli", side: "rice" }, makes: () => 3,
     choices: [STALKS],
     plan: curryPlan,
     items: c => forDinners(3, dishItems(c, [
@@ -1641,7 +1665,7 @@ const RECIPES = [
   {
     id: "burger", name: "Burger",
     slots: { burgers: Object.keys(BURGERS), greens: ["salad", "beans", "broccoli", "asparagus", "edamame", "none"], side: ["none", "small", "chunks", "mash", "leftover", "rice", "pasta"] },
-    usual: { burgers: "later", greens: "salad", side: "none" },
+    usual: { burgers: "later", greens: "salad", side: "none" }, makes: c => twoBuns(c) ? 2 : 1,
     choices: [STALKS],
     plan: burgerPlan,
     items: c => dishItems(c, [
@@ -1680,7 +1704,7 @@ const RECIPES = [
   {
     id: "carbonara", name: "Carbonara",
     slots: { plates: Object.keys(PLATES), pork: Object.keys(PORK), cheese: Object.keys(CHEESES), greens: ["none", "salad", "asparagus", "beans", "broccoli", "edamame"] },
-    usual: { plates: "one", pork: "guanciale", cheese: "pecorino", greens: "none" },
+    usual: { plates: "one", pork: "guanciale", cheese: "pecorino", greens: "none" }, makes: c => c.plates === "people" ? 2 : 1,
     choices: [{ id: "packet", min: [6, 7, 8, 9, 10, 11, 12, 13, 14], means: "On the back of the packet", says: minutes => "spaghetti that takes " + minutes + " minutes", usual: 12 }, STALKS],
     plan: carbonaraPlan,
     items: c => {
@@ -1727,35 +1751,39 @@ const RECIPES = [
   {
     id: "musubi", name: "Spam musubi",
     slots: { musubi: Object.keys(MUSUBI), greens: ["edamame", "salad", "broccoli", "beans", "asparagus", "none"] },
-    usual: { musubi: "later", greens: "edamame" },
+    usual: { musubi: "batch", greens: "edamame" }, makes: c => MUSUBI[c.musubi].meals,
     choices: [{ id: "yolk", options: [["Runny yolk", "6 minutes"], ["Soft yolk", "8 minutes"], ["Hard yolk", "10 minutes"]], says: i => `a ${YOLK[i][0]} yolk`, usual: 1 }, STALKS],
     plan: musubiPlan,
     items: c => {
-      const salad = c.greens === "salad", names = { pot: "Electric pot, its lid and basket", bowl: "2 big bowls, 1 for the microwave" }, list = [
+      const salad = c.greens === "salad", batch = c.musubi === "batch", names = { pot: "Electric pot, its lid and basket", bowl: "2 big bowls, 1 for the microwave" }, list = [
         swappable(GREENS[c.greens].item, "greens"), salad && LEMON,
-        { id: "spam", group: "keeps", name: "Spam", buy: "1 tin (340 g). You need half of it", photo: "buy-spam", or: "Every kind works. The one with less salt is a good choice, because the soy sauce is salty too. Lite has half the fat." },
+        { id: "spam", group: "keeps", name: "Spam", buy: batch ? "1 tin (340 g)" : "1 tin (340 g). You need half of it", photo: "buy-spam", or: "Every kind works. The one with less salt is a good choice, because the soy sauce is salty too. Lite has half the fat." },
         { id: "nori", group: "keeps", name: "Nori", buy: "1 packet of big sheets, for sushi", photo: "buy-nori", or: "It may be called yaki nori. The small snack sheets are too short." },
         { id: "sesame", group: "keeps", name: "Roasted sesame seeds", buy: "Smallest packet, white ones", photo: "buy-sesame", or: "Plain sesame seeds. Stir them in a dry pan on MED until they're golden. Or a jar of furikake, which is the whole sprinkle ready-made." },
         { id: "sushi-rice", group: "keeps", name: "Sushi rice", buy: "Smallest bag", photo: "buy-sushi-rice", or: "Calrose, or any other short or medium grain white rice. Jasmine and basmati rice don't stick together." },
-        { id: "eggs", group: "keeps", name: "Eggs", buy: "Smallest carton, free-range. You need 4", photo: "buy-eggs" },
-        { ...SOY }, { id: "sugar", group: "keeps", name: "Brown sugar", buy: "Smallest bag. You need a spoonful or two", photo: "buy-sugar", or: "Any white or raw sugar." },
+        { id: "eggs", group: "keeps", name: "Eggs", buy: batch ? "12 in a carton, free-range. You need 2 for each meal" : "Smallest carton, free-range. You need 4", photo: "buy-eggs" },
+        { ...SOY }, { id: "sugar", group: "keeps", name: "Brown sugar", buy: `Smallest bag. You need ${batch ? "3 spoonfuls" : "a spoonful or two"}`, photo: "buy-sugar", or: "Any white or raw sugar." },
         ...kitchen({ ...c, side: "rice" }, true).filter(item => item.id !== "pepper" && (item.id !== "oil" || salad)).map(item => ({ ...item, name: names[item.id] ?? item.name })),
-        { id: "bowls", group: "home", name: "2 small bowls" }, { id: "flip", group: "home", name: "Plastic egg flip" }, { id: "cling", group: "home", name: "Cling wrap" }, { id: "box", group: "home", name: "Container with a lid" },
+        { id: "bowls", group: "home", name: "2 small bowls" }, { id: "flip", group: "home", name: "Plastic egg flip" }, { id: "cling", group: "home", name: "Cling wrap" }, { id: "box", group: "home", name: batch ? "Freezer bag or a container" : "Container with a lid" },
       ].filter(Boolean);
-      return c.musubi === "later" ? forDinners(2, list) : list;
+      return c.musubi === "people" ? list : forDinners(2, list); // the greens for the day and the day after
     },
-    amounts: c => ["half a tin of Spam (170 g)", "1 mug of sushi rice (200 g) and 1½ mugs of water", "4 eggs", c.musubi === "people" ? "2 sheets of nori" : "1 sheet of nori, and 1 more for the next day",
-      "1 big spoonful of roasted sesame seeds", "2 big spoonfuls of soy sauce", "1½ big spoonfuls of brown sugar, and a big pinch for the sprinkle", "a big pinch of salt", GREENS[c.greens].amount, c.greens === "salad" && "half a lemon and a little oil"].filter(Boolean),
+    amounts: c => [...(c.musubi === "batch" ? ["1 tin of Spam (340 g)", "2 mugs of sushi rice (400 g) and 3 mugs of water", "2 eggs for each meal", "2 sheets of nori, and 2 more for the ones in the freezer",
+      "2 big spoonfuls of roasted sesame seeds", "4 big spoonfuls of soy sauce", "3 big spoonfuls of brown sugar, and 2 big pinches for the sprinkle", "2 big pinches of salt"]
+      : ["half a tin of Spam (170 g)", "1 mug of sushi rice (200 g) and 1½ mugs of water", "4 eggs", c.musubi === "people" ? "2 sheets of nori" : "1 sheet of nori, and 1 more for the next day",
+        "1 big spoonful of roasted sesame seeds", "2 big spoonfuls of soy sauce", "1½ big spoonfuls of brown sugar, and a big pinch for the sprinkle", "a big pinch of salt"]),
+      GREENS[c.greens].amount && GREENS[c.greens].amount + (c.musubi === "people" ? "" : ", for each meal"), c.greens === "salad" && "half a lemon and a little oil"].filter(Boolean),
     food: c => total([[33, 2, 825], GREENS[c.greens].food.map(n => c.musubi === "people" ? n / 2 : n)]),
     from: c => sources(c, [
       ["Foodland Hawaii", "https://www.foodland.com/recipe/spam-musubi", "for the glaze, and for how the musubi are put together"],
       ["The Kitchn", "https://www.thekitchn.com/spam-musubi-recipe-23707399", "for the minutes at the pan, the plain rice, and the tin that shapes it"],
       ["NYT Cooking", "https://cooking.nytimes.com/recipes/1020160-spam-musubi", "for how much rice goes in each one, and the width of the nori"],
-      ["The Seattle Times", "https://www.seattletimes.com/life/food-drink/spam-musubi-is-a-swoon-worthy-hawaiian-snack-and-so-simple-to-make", "for the sprinkle, which is chef Sheldon Simeon's. That one has dried fish in it too"],
+      ["The Seattle Times", "https://www.seattletimes.com/life/food-drink/spam-musubi-is-a-swoon-worthy-hawaiian-snack-and-so-simple-to-make", "for browning all the Spam before the glaze goes in, and for the sprinkle, which is chef Sheldon Simeon's. That one has dried fish in it too"],
       ["Just One Cookbook", "https://www.justonecookbook.com/how-to/homemade-furikake-rice-seasonings", "for the sprinkle on the eggs"],
       ["Simply Recipes", "https://www.simplyrecipes.com/microwave-rice-recipe-7099898", "for the rice in the microwave"],
       ["RecipeTin Eats", "https://www.recipetineats.com/how-to-boil-eggs/", "for the eggs"],
       ["Christie at Home", "https://christieathome.com/blog/spam-musubi", "for heating them up, with fresh nori"],
+      c.musubi === "batch" && ["The Wicked Noodle", "https://www.thewickednoodle.com/spam-musubi", "for freezing them, and how long they keep"],
     ]).filter(source => source !== REHEATED),
     video: { url: "https://www.youtube.com/watch?v=Q7C5JCMgkoE", name: "Watch a chef from Hawaii (5 min)",
       note: "He puts the sugar and the soy sauce straight in the pan, and he has a plastic mould for the rice. He also uses half a sheet of nori for each one, which covers all of it." },
@@ -1765,11 +1793,12 @@ const RECIPES = [
       ["Get the Spam brown before the glaze goes in.", "The crisp brown side is where the flavour is. It can't get any browner once it's wet."],
       ["Let the glaze get sticky.", "It should coat the slices like syrup. Turn the pan down first, because sugar burns quickly."],
       ["Shape it while the rice is warm.", "Warm rice sticks together. Cold rice crumbles."],
-      ["Wrap it just before you eat.", "Nori is at its best when it's still a bit crisp."],
+      ["Put the nori on just before you eat.", "It's at its best when it's still a bit crisp. That's why the ones for later are made first, without it."],
     ],
-    small: "Have 1 musubi and 1 egg. Leave the nori off the rest, and wrap them one by one in cling wrap for the next day.",
+    small: "Have 1 musubi and 1 egg. Wrap the other one in cling wrap like the ones for later, without nori.",
     notes: [
-      ["The other half of the tin", "It keeps for 3 days in a container in the fridge. Make 4 more musubi with it, so keep the tin too. Or fry the slices for breakfast, with eggs and rice, as people in Hawaii do."],
+      ["How long do they keep?", "Eat the ones in the fridge the next day, because cold rice goes hard. Cooked rice shouldn't stay there for more than 2 days. In the freezer they keep for a month."],
+      ["Only used half of the tin?", "The rest keeps for 3 days in a container in the fridge. Make 4 more musubi with it, so keep the tin too. Or fry the slices for breakfast, with eggs and rice, as people in Hawaii do."],
       ["Want it lighter?", "Spam Lite has half the fat. That saves about 110 Calories for 2 musubi."],
       ["The sprinkle", "Its Japanese name is furikake, and many people in Hawaii put it between the rice and the Spam. Asian shops sell jars of it, often with dried fish in it. What's left is good on any rice or egg."],
       ["Want more nori?", "Use half a sheet for each musubi. The chef in the video prefers that, because it holds everything together, and you taste it in every bite."],
