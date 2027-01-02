@@ -17,11 +17,20 @@ const SEAR = ["pan", "MAX"], FRY = ["pan", "MED/MAX"], LOW = ["pan", "MED"], WAR
 const GARLIC = "<b>Garlic:</b> pull 2 pieces off the bulb. Press each one under a mug until it cracks, then peel it.";
 const CHOPPED_GARLIC = "<b>Garlic:</b> pull 1 big piece off the bulb, or 2 small ones. Press it under a mug until it cracks, and peel it. Cut it into tiny bits.";
 const SPROUTS = ["Garlic with green sprouts", "That's normal, and it's safe to eat. Pull the green part out, because it can taste bitter. Only throw away garlic that's soft, brown or mouldy."];
-const MUSHROOMS = "<b>Mushrooms:</b> take about 8 (150 g). Wipe off any dirt with paper towel. Don't wash them, because wet mushrooms don't brown.";
-const SLICE_MUSHROOMS = {
-  id: "slice", photo: "board-mushrooms", do: "Slice the mushrooms", size: [.7, "Slice"], takes: 4,
+const KEEP_DRY = "Don't wash them, because wet mushrooms don't brown.";
+// Mushrooms come whole or sliced. This step asks which, because nothing before it depends on that.
+const SLICED = { id: "sliced", options: [["Whole mushrooms", "Tap if yours are sliced"], ["Sliced already", "Tap if yours are whole"]], says: i => i ? "mushrooms that are sliced already" : "whole mushrooms", usual: 1 };
+const mushroomPrep = c => c.sliced ? {
+  id: "slice", photo: "bowl-mushrooms-raw", do: "Mushrooms in a bowl", choices: ["sliced"], takes: 1,
   how: [
-    MUSHROOMS.replace("<b>Mushrooms:</b> take", "Take"),
+    "Put 150 g of them in a bowl. That's three quarters of a 200 g packet. Using all of it is fine, but it needs about a minute longer in the pan.",
+    "Pick out any dirt, or wipe it off with paper towel. " + KEEP_DRY,
+    "Brown edges are fine. Throw away any slimy ones.",
+  ],
+} : {
+  id: "slice", photo: "board-mushrooms", do: "Slice the mushrooms", size: [.7, "Slice"], choices: ["sliced"], takes: 4,
+  how: [
+    "Take about 8 (150 g). Wipe off any dirt with paper towel. " + KEEP_DRY,
     "Trim a thin slice off the end of each stalk. Keep the rest on, because it's good to eat.",
     "Lay the mushroom on its side and slice all of it, as thick as a pencil. Keep the fingertips of your other hand tucked in.",
     "Put them in a bowl, so that the board is free.",
@@ -535,7 +544,7 @@ const MEATS = {
 
 const CREAM = { id: "cream", group: "fresh", name: "Cream", buy: "300 ml, thickened or cooking cream", photo: "buy-cream", or: "Light cream works too, and it's less rich. Sour cream is fine as well." };
 const PARMESAN = { id: "parmesan", group: "fresh", name: "Parmesan", buy: "Smallest pack, grated", photo: "buy-parmesan", or: "Leave it out, and add an extra pinch of salt." };
-const MUSHROOM_ITEM = { id: "mushrooms", group: "fresh", name: "Mushrooms", buy: "About 8 (150 g)", photo: "buy-mushrooms", or: "Any kind works. A packet of sliced ones saves time." };
+const MUSHROOM_ITEM = { id: "mushrooms", group: "fresh", name: "Mushrooms", buy: "About 8 (150 g), or a packet of sliced ones", photo: "buy-mushrooms", or: "Any kind works." };
 const SOY = { id: "soy", group: "keeps", name: "Soy sauce", buy: "Smallest bottle", photo: "buy-soy" };
 const HONEY = { id: "honey", group: "keeps", name: "Honey", buy: "Smallest jar or bottle", photo: "buy-honey" };
 
@@ -749,7 +758,7 @@ const meatPlan = meat => c => {
   const uses = [D.butter, steak ? "the steak" : creamy ? "the mushrooms" : S.mushrooms ? "frying the mushrooms" : fried ? "the " + G.word + " and the sauce" : "the sauce", c.sauce === "mushrooms" && (steak ? "the mushrooms" : "the end")].filter(Boolean);
   const prep = [
     ...(D.prep ? [D.prep] : []),
-    ...(S.mushrooms ? [SLICE_MUSHROOMS] : []),
+    ...(S.mushrooms ? [mushroomPrep(c)] : []),
     {
       id: "ready", do: "Get the rest ready", takes: !G.prep || first ? 4 : G.frozen ? 5 : 6,
       photo: ["board-empty", G.board, chopped ? "b-garlic-chopped" : "b-garlic", "b-butter-" + uses.length, needsLemon(c) && "b-lemon"].filter(Boolean),
@@ -893,7 +902,7 @@ function stroganoffPlan(c) {
   return { ...inOrder(c, {
     side: D, title: ["Beef stroganoff", { slot: "side" }, { slot: "greens" }],
     chop: [
-      SLICE_MUSHROOMS,
+      mushroomPrep(c),
       { id: "ready", photo: boardOf(c, uses.length, c.greens === "salad"), do: "Get the rest ready", takes: 5, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
         greensPrep(c),
         CHOPPED_GARLIC,
@@ -1052,8 +1061,8 @@ function burgerPlan(c) {
   // The salt goes on just before each side cooks, because salted mince goes wet and springy when it waits.
   const run = timeline(SEAR, add => {
     add(60, { photo: "pan-mushrooms-1", do: "Mushrooms in", more: "Lay them down away from you, so that the oil can't splash you. Spread them out flat." });
-    add(120, { photo: "pan-mushrooms-1", do: "Leave them alone", more: "They only go brown if you don't stir." });
-    add(120, { photo: "pan-mushrooms-1", heat: FRY, do: "Stir them. Dial down", more: `They let out some water, which is normal. ${capital(TURN_DOWN)}.` });
+    add(120, { photo: "pan-mushrooms-1", do: "Leave them alone", more: "They only go brown if you don't stir. They let out some water, which is normal." });
+    add(120, { photo: "pan-mushrooms-1", heat: FRY, do: "Stir them. Dial down", more: `${capital(TURN_DOWN)}. If there's still water in the pan at the end, press +1 min.` });
     add(75, { photo: "pan-mushrooms-2", do: "Butter and garlic in", more: `Add ${panButter(c)}, the chopped garlic and a big pinch of salt. Keep stirring, until the garlic is golden.` });
     add(40, { photo: "bowl-mushrooms", do: "Mushrooms out", more: "Put them back in their bowl with the bits of garlic, and a plate on top to keep them warm. Leave the butter in the pan." });
     add(60, { photo: "pan-buns", do: people ? "First bun in, cut side down" : "Bun in, cut side down", more: "Lay both halves in the garlic butter. Look underneath after 30 seconds. They should be golden." });
@@ -1091,7 +1100,7 @@ function burgerPlan(c) {
     title: [{ slot: "burgers" }, "garlic mushrooms", { slot: "gherkins" }, { slot: "greens" }, { slot: "side" }],
     ask: c.greens === "asparagus" ? [{ photo: "buy-asparagus", do: "What did you get?", more: "Tap this until it matches.", choices: ["stalks"], prompt: "Tap up here when it's right", takes: 1 }] : [],
     chop: [
-      SLICE_MUSHROOMS,
+      mushroomPrep(c),
       burgerSauce(c, twoBuns(c)),
       { id: "ready", photo: boardOf(c, uses.length + people, c.greens === "salad"), do: "Get the rest ready", takes: 6, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
         people && c.greens === "salad" ? greensPrep(c).replace("2 big", "4 big") : greensPrep(c),
@@ -1544,7 +1553,7 @@ const RECIPES = [
       { id: "thick", cm: [1, 1.5, 2, 2.5, 3, 3.5, 4], means: THICK, usual: 2.5 },
       { id: "fat", options: [["Strip of fat", "A white edge along one side"], ["No strip of fat", "No white edge"]], usual: 0 },
       { id: "done", options: [["Medium-rare", "Deep pink and juicy inside"], ["Medium", "Light pink inside"], ["Well done", "Brown all the way through"]], usual: 0 },
-      STALKS,
+      STALKS, SLICED,
       { id: "early", options: [["Salt it first", "40 minutes in the fridge. Tastes best"], ["In a hurry", "Salted just before the pan"]], usual: 0 },
     ],
     plan: meatPlan("steak"), items: meatItems("steak"), amounts: meatAmounts("steak"), food: meatFood("steak"), from: c => sources(c, MEATS.steak.from),
@@ -1572,7 +1581,7 @@ const RECIPES = [
     choices: [
       { id: "count", options: [["1 piece", "Keep the other one if you got 2"], ["2 pieces", "Cook both at once"]], usual: 0 },
       { id: "skin", options: [["Skin on", "Grey and shiny on one side"], ["No skin", "Orange all over"]], usual: 0 },
-      STALKS,
+      STALKS, SLICED,
       { id: "thick", cm: [1.5, 2, 2.5, 3, 3.5, 4], means: THICK, usual: 2.5 },
     ],
     plan: meatPlan("salmon"), items: meatItems("salmon"), amounts: meatAmounts("salmon"), food: meatFood("salmon"), from: c => sources(c, MEATS.salmon.from),
@@ -1596,7 +1605,7 @@ const RECIPES = [
     id: "chicken", name: "Chicken",
     slots: { sauce: ["creamy", "soy", "mushrooms", "lemon"], greens: ANY_GREENS, side: ANY_SIDE },
     usual: { sauce: "creamy", greens: "broccoli", side: c => c.sauce === "soy" ? "rice" : "mash" }, makes: () => 1,
-    choices: [STALKS, { id: "thick", cm: [1.5, 2, 2.5, 3], means: THICK, usual: 2 }],
+    choices: [STALKS, SLICED, { id: "thick", cm: [1.5, 2, 2.5, 3], means: THICK, usual: 2 }],
     plan: meatPlan("chicken"), items: meatItems("chicken"), amounts: meatAmounts("chicken"), food: meatFood("chicken"), from: c => sources(c, MEATS.chicken.from),
     flavour: c => [
       ["Use thighs instead of breast.", "They have more flavour, and they stay juicy even if they cook a few minutes too long."],
@@ -1614,7 +1623,7 @@ const RECIPES = [
     id: "stroganoff", name: "Stroganoff",
     slots: { greens: ANY_GREENS, side: ["pasta", "mash", "leftover", "rice", "small", "chunks", "none"] },
     usual: { greens: "broccoli", side: "pasta" }, makes: () => 2,
-    choices: [STALKS],
+    choices: [STALKS, SLICED],
     plan: stroganoffPlan,
     items: c => forDinners(2, dishItems(c, [
       { id: "beef", group: "fresh", name: "Steak for strips", buy: "About 250 g", photo: "buy-steak", or: "Rump is the cheapest that works. Porterhouse, sirloin and scotch fillet do too. Stewing beef stays tough." },
@@ -1681,7 +1690,7 @@ const RECIPES = [
     id: "burger", name: "Burger",
     slots: { burgers: Object.keys(BURGERS), gherkins: Object.keys(GHERKINS), greens: ["salad", "beans", "broccoli", "asparagus", "edamame", "none"], side: ["none", "small", "chunks", "mash", "leftover", "rice", "pasta"] },
     usual: { burgers: "later", gherkins: "none", greens: "salad", side: "none" }, makes: c => twoBuns(c) ? 2 : 1,
-    choices: [STALKS],
+    choices: [STALKS, SLICED],
     plan: burgerPlan,
     items: c => dishItems(c, [
       { id: "mince", group: "fresh", name: "Beef mince", buy: "500 g. Not the extra lean one", photo: "buy-mince", or: `Ready-made burger patties. Cook them for ${c.burgers === "one" ? "a minute longer if they're thicker than 1 cm" : "2 minutes longer if they're thicker than 1.5 cm"}.` },
