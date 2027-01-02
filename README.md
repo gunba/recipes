@@ -13,7 +13,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 
 ## The design
 
-- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1, or leave the gherkins out. The shopping list offers the same swaps, for when the shop doesn't have something. The steps, the times, the shopping list and the photo of the plate follow.
+- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1. The shopping list offers the same swaps, for when the shop doesn't have something. The steps, the times, the shopping list and the photo of the plate follow.
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. It says when you'd eat, and how many meals the recipe makes. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.

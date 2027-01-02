@@ -1014,47 +1014,55 @@ function curryPlan(c) {
 const BURGERS = {
   one: { name: "Just 1", word: "Cheeseburger", means: "125 g of mince", photo: ["plate", "on-burger"] },
   later: { name: "1 now, 1 later", word: "2 cheeseburgers", means: "One goes in the fridge", photo: "box-burger" },
-  people: { name: "2 people", word: "2 cheeseburgers", means: "One each", photo: ["plate", "on-burgers"] },
+  people: { name: "2 now", word: "2 cheeseburgers", means: "One each, or both for you", photo: ["plate", "on-burgers"] },
   double: { name: "Double", word: "Double cheeseburger", means: "2 in one bun", photo: "pan-patties-3" },
 };
 const twoBuns = c => c.burgers === "later" || c.burgers === "people";
-// What makes the burger sour. Without gherkins, lemon juice in the sauce does that.
-const GHERKINS = {
-  some: { name: "With gherkins", word: "gherkins", means: "In the sauce, and on the bun", photo: "board-sauce",
+// What goes on the bun. Each one has something sour in it, because the cheese and the butter are rich.
+const SPREADS = {
+  gherkins: { name: "With gherkins", word: "gherkin sauce", means: "Mayonnaise, ketchup and gherkins", photo: "board-sauce", open: "burger-open", sour: "gherkins cut",
     item: { id: "gherkins", group: "keeps", name: "Gherkins", buy: "1 jar, whole or sliced", photo: "buy-gherkins", or: "Any pickled cucumbers, sweet or dill. Some jars only say cucumbers." } },
-  none: { name: "No gherkins", means: "Lemon juice in the sauce instead", photo: "board-sauce-plain" },
+  lemon: { name: "With lemon", word: "burger sauce", means: "Mayonnaise, ketchup and lemon juice", photo: "board-sauce-plain", open: "burger-open-plain", sour: "lemon juice cuts", item: LEMON },
+  mustard: { name: "With mustard", word: "mustard sauce", means: "Ketchup and mustard, without mayonnaise", photo: "board-sauce-mustard", open: "burger-open-mustard", sour: "mustard cuts",
+    item: { id: "mustard", group: "keeps", name: "Mustard", buy: "Smallest jar. Yellow (American) mustard is the mildest", photo: "buy-mustard", or: "Any smooth mustard. Use less of a hot one." } },
 };
-const noGherkins = c => c.gherkins === "none";
 const secondBurger = c => ({
   id: "later", photo: "box-burger", name: "Heat the second one", how: [
     "Put the burger and its mushrooms on a plate. " + COVER_IT,
     `Microwave them on full power for ${press(1)}.`,
     "Turn the burger over, spoon the mushrooms onto it, and lay a slice of cheese over them. Cover it again, and give it 30 seconds more.",
     "It should be steaming hot in the middle. " + MORE_HEAT,
-    `Toast the bun in a toaster, or warm it in the microwave for 10 seconds. Then build the burger like the first one, with the rest of the sauce${noGherkins(c) ? "" : " and the gherkins"}.`,
+    `Toast the bun in a toaster, or warm it in the microwave for 10 seconds. Then build the burger like the first one, with the rest of the sauce${c.spread === "gherkins" ? " and the gherkins" : ""}.`,
   ],
 });
 
-// The sauce for 1 bun or for 2. The gherkins are cut while the board is still free.
-const burgerSauce = (c, two) => noGherkins(c) ? {
-  id: "mix", photo: "board-sauce-plain", do: "Mix the burger sauce", takes: 2, how: [
-    `Put ${two ? "2 big spoonfuls of mayonnaise and 1 of tomato sauce" : "1 big spoonful of mayonnaise and half a spoonful of tomato sauce"} in a small bowl, with some pepper.`,
-    `Squeeze ${two ? "1 teaspoon" : "half a teaspoon"} of juice out of half a lemon, and stir it in.`,
-    "Taste it. If it's too sweet, add a little more lemon. Then move the bowl away, so that the board is free.",
-  ], wrong: [["No lemon", "Use vinegar instead. Any kind works."]],
-} : {
-  id: "mix", photo: "board-sauce", do: "Mix the burger sauce", takes: 3, how: [
-    `Cut ${two ? "1 gherkin into tiny bits, about 1 big spoonful. Cut another one" : "half a gherkin into tiny bits. Cut the other half"} into slices as thick as a coin.`,
-    `Put ${two ? "2 big spoonfuls of mayonnaise and 1 of tomato sauce" : "1 big spoonful of mayonnaise and half a spoonful of tomato sauce"} in a small bowl. Stir in the tiny bits, some pepper and ${two ? "half a teaspoon" : "a few drops"} of juice from the jar.`,
-    "Put the slices on a small plate next to the bowl, so that the board is free.",
-  ], wrong: [["They were sliced already", `Cut up about ${two ? 6 : 3} slices for the sauce, and keep ${two ? 6 : 3} for the ${two ? "burgers" : "burger"}.`]],
-};
+// The sauce for 1 bun or for 2. It's made while the board is still free, because gherkins and lemon need that.
+const NO_MAYO = ["No mayonnaise", "Mix ketchup and mustard instead, with twice as much ketchup as mustard."];
+const burgerSauce = (c, two) => ({
+  id: "mix", photo: SPREADS[c.spread].photo, do: "Mix the burger sauce", ...{
+    gherkins: { takes: 3, how: [
+      `Cut ${two ? "1 gherkin into tiny bits, about 1 big spoonful. Cut another one" : "half a gherkin into tiny bits. Cut the other half"} into slices as thick as a coin.`,
+      `Put ${two ? "2 big spoonfuls of mayonnaise and 1 of ketchup" : "1 big spoonful of mayonnaise and half a spoonful of ketchup"} in a small bowl. Stir in the tiny bits, some pepper and ${two ? "half a teaspoon" : "a few drops"} of juice from the jar.`,
+      "Put the slices on a small plate next to the bowl, so that the board is free.",
+    ], wrong: [["They were sliced already", `Cut up about ${two ? 6 : 3} slices for the sauce, and keep ${two ? 6 : 3} for the ${two ? "burgers" : "burger"}.`], NO_MAYO] },
+    lemon: { takes: 2, how: [
+      `Put ${two ? "2 big spoonfuls of mayonnaise and 1 of ketchup" : "1 big spoonful of mayonnaise and half a spoonful of ketchup"} in a small bowl, with some pepper.`,
+      `Squeeze ${two ? "1 teaspoon" : "half a teaspoon"} of juice out of half a lemon, and stir it in.`,
+      "Taste it. If it's too sweet, add a little more lemon. Then move the bowl away, so that the board is free.",
+    ], wrong: [["No lemon", "Use vinegar instead. Any kind works."], NO_MAYO] },
+    mustard: { takes: 2, how: [
+      `Put ${two ? "2 big spoonfuls of ketchup and 1 of mustard" : "1 big spoonful of ketchup and half a spoonful of mustard"} in a small bowl, with some pepper, and stir it.`,
+      "Is it Dijon or hot English mustard? Start with only 1 teaspoon, because it's much stronger.",
+      "Taste it, and add more of either one until you like it. Then move the bowl away, so that the board is free.",
+    ] },
+  }[c.spread],
+});
 
 function burgerPlan(c) {
   const D = SIDES[c.side], G = GREENS[c.greens], greens = greensJob(c), uses = [D.butter, "the mushrooms"].filter(Boolean);
   const two = c.burgers !== "one", later = c.burgers === "later", people = c.burgers === "people";
   const it = two ? "them" : "it", the = two ? "the burgers" : "the burger", patties = two ? "pan-patties-" : "pan-patty-", done = patties + (later ? 4 : 3);
-  const second = secondBurger(c), first = [c.greens === "salad" && "a few of the salad leaves", !noGherkins(c) && "3 gherkin slices"].filter(Boolean); // first is what goes under the burger
+  const second = secondBurger(c), first = [c.greens === "salad" && "a few of the salad leaves", c.spread === "gherkins" && "3 gherkin slices"].filter(Boolean); // first is what goes under the burger
   const check = `Lift ${later ? "the plain one" : two ? "the thicker one" : "it"} onto a plate and cut into the middle. It should be brown all the way through`;
   const SEASON = `Sprinkle a pinch of salt and some pepper on ${two ? "each one" : "it"}`;
   // Two only fit in the pan if they're no wider than the bun. That makes them thicker, so they take longer.
@@ -1097,7 +1105,7 @@ function burgerPlan(c) {
     add(15, { photo: done, heat: PAN_OFF, do: "Pan off", more: PAN_IS_OFF });
   });
   const dinner = inOrder(c, {
-    title: [{ slot: "burgers" }, "garlic mushrooms", { slot: "gherkins" }, { slot: "greens" }, { slot: "side" }],
+    title: [{ slot: "burgers" }, "garlic mushrooms", { slot: "spread" }, { slot: "greens" }, { slot: "side" }],
     ask: c.greens === "asparagus" ? [{ photo: "buy-asparagus", do: "What did you get?", more: "Tap this until it matches.", choices: ["stalks"], prompt: "Tap up here when it's right", takes: 1 }] : [],
     chop: [
       mushroomPrep(c),
@@ -1105,7 +1113,7 @@ function burgerPlan(c) {
       { id: "ready", photo: boardOf(c, uses.length + people, c.greens === "salad"), do: "Get the rest ready", takes: 6, labels: [[73, 10.5, "Garlic"], [73, 46, "Butter"]], how: [
         people && c.greens === "salad" ? greensPrep(c).replace("2 big", "4 big") : greensPrep(c),
         CHOPPED_GARLIC,
-        butterPrep(uses) + (people ? " Cut a thin one too, for the second bun." : "") + (c.greens !== "salad" ? "" : noGherkins(c) ? " <b>Lemon:</b> keep the half that you squeezed. It's for the salad too." : " <b>Lemon:</b> cut in half. You need one half."),
+        butterPrep(uses) + (people ? " Cut a thin one too, for the second bun." : "") + (c.greens !== "salad" ? "" : c.spread === "lemon" ? " <b>Lemon:</b> keep the half that you squeezed. It's for the salad too." : " <b>Lemon:</b> cut in half. You need one half."),
         `<b>Next to the pan:</b> ${people ? "2 buns" : "one bun"}, cut in half, the cheese, salt, pepper, a plastic egg flip, a wooden spoon, the pan's lid and ${people ? "2 dinner plates" : "your dinner plate"}.`,
       ].filter(Boolean), wrong: [SPROUTS] },
     ],
@@ -1127,7 +1135,7 @@ function burgerPlan(c) {
       ...(two ? [["They don't both fit", "Push them close together. They shrink in the first few minutes."]] : []),
       ["Burger puffing up", "That's fine. Don't press it, because that squeezes the juice out."], BLACK_BUTTER],
     plates: servings({ side: D.on, greens: G.on, main: "on-burger" }, [
-      ["main", { id: "plate-build", photo: noGherkins(c) ? "burger-open-plain" : "burger-open", do: people ? "Build the burgers" : "Build the burger", how: [
+      ["main", { id: "plate-build", photo: SPREADS[c.spread].open, do: people ? "Build the burgers" : "Build the burger", how: [
         `Spread ${later ? "half of the burger sauce" : "the burger sauce"} on both halves of ${people ? "each" : "the"} bun.`,
         first.length && `Put ${join(first)} on ${people ? "each bottom half" : "the bottom half"}.`,
         { one: "Put the burger on it, then the top of the bun. The rest of the mushrooms go on the plate.", later: "Put the cheesy burger on it, then the top of the bun.",
@@ -1137,7 +1145,7 @@ function burgerPlan(c) {
       G.on && ["greens", greensOn(c, people)],
       later && ["later", { id: "plate-later", photo: "box-burger", do: "One for the fridge", how: [
         "Put the other burger and the rest of the mushrooms in a container.",
-        "Cover the rest of the sauce, and put it in the fridge. " + (noGherkins(c) ? "On the burger, it would make the bun soggy." : "Put the rest of the gherkin slices back in the jar. Both would make the burger soggy."),
+        "Cover the rest of the sauce, and put it in the fridge. " + (c.spread === "gherkins" ? "Put the rest of the gherkin slices back in the jar. Both would make the burger soggy." : "On the burger, it would make the bun soggy."),
         "Leave the lid off while you eat, so that the steam gets out.",
         `It keeps for 3 days. When you want it, open this page again and tap <b>${second.name}</b>. The second bun stays in its packet.`,
       ] }],
@@ -1505,7 +1513,7 @@ function musubiPlan(c) {
 // The parts of a dinner that can be swapped. A recipe lists the options that it takes, in slots.
 const SLOTS = {
   burgers: { from: BURGERS, ask: "How many burgers?" },
-  gherkins: { from: GHERKINS, ask: "With gherkins?", add: "gherkins" },
+  spread: { from: SPREADS, ask: "Which burger sauce?" },
   sauce: { from: SAUCES, ask: "Which sauce?", add: "sauce" },
   greens: { from: GREENS, ask: "Which greens?", add: "greens" },
   side: { from: SIDES, ask: "What on the side?", add: "side" },
@@ -1535,7 +1543,7 @@ const FOR_MORE = {
   3: { asparagus: "3 bunches. 1 for each dinner", beans: "450 g. 150 g for each dinner", broccoli: "2 heads. Half of one for each dinner", rice: "2 packets (250 g). Half of one for each dinner" },
 };
 const forDinners = (count, items) => items.map(item => FOR_MORE[count][item.id] ? { ...item, buy: FOR_MORE[count][item.id] } : item);
-const dishItems = (c, main, others, tools) => [...main, ...extras(c), ...others, BUTTER, GARLIC_BULB, ...(c.greens === "salad" || c.gherkins === "none" ? [LEMON] : []), ...kitchen(c), ...tools];
+const dishItems = (c, main, others, tools) => [...main, ...extras(c), ...others, BUTTER, GARLIC_BULB, ...(c.greens === "salad" && c.spread !== "lemon" ? [LEMON] : []), ...kitchen(c), ...tools];
 const dishAmounts = (c, own, side = SIDES[c.side].amount, oil = 2) => [...own, GREENS[c.greens].amount, side, oil + " teaspoons of oil, salt and pepper"].filter(Boolean);
 
 const IN_MICROWAVE = ["Oregon State University", "https://extension.oregonstate.edu/imported-publication/microwave-fresh-vegetables", "for the greens in the microwave"];
@@ -1688,8 +1696,8 @@ const RECIPES = [
 
   {
     id: "burger", name: "Burger",
-    slots: { burgers: Object.keys(BURGERS), gherkins: Object.keys(GHERKINS), greens: ["salad", "beans", "broccoli", "asparagus", "edamame", "none"], side: ["none", "small", "chunks", "mash", "leftover", "rice", "pasta"] },
-    usual: { burgers: "later", gherkins: "none", greens: "salad", side: "none" }, makes: c => twoBuns(c) ? 2 : 1,
+    slots: { burgers: Object.keys(BURGERS), spread: Object.keys(SPREADS), greens: ["salad", "beans", "broccoli", "asparagus", "edamame", "none"], side: ["none", "small", "chunks", "mash", "leftover", "rice", "pasta"] },
+    usual: { burgers: "later", spread: "mustard", greens: "salad", side: "none" }, makes: c => twoBuns(c) ? 2 : 1,
     choices: [STALKS, SLICED],
     plan: burgerPlan,
     items: c => dishItems(c, [
@@ -1697,21 +1705,25 @@ const RECIPES = [
       { id: "buns", group: "fresh", name: "Burger buns", buy: `${twoBuns(c) ? 2 : 1}, or the smallest packet. Wholemeal has more fibre`, photo: "buy-buns", or: "Any soft roll. Spare buns freeze well." },
       { id: "cheese", group: "fresh", name: "Cheese slices", buy: "Smallest packet", photo: "buy-cheese", or: "Any cheese that melts, sliced thinly." },
       { ...MUSHROOM_ITEM },
-    ], noGherkins(c) ? [] : [swappable(GHERKINS[c.gherkins].item, "gherkins")], [{ id: "flip", group: "home", name: "Plastic egg flip" }, { id: "mayo", group: "home", name: "Mayonnaise" }, { id: "ketchup", group: "home", name: "Tomato sauce" },
+    ], [swappable(SPREADS[c.spread].item, "spread")], [{ id: "flip", group: "home", name: "Plastic egg flip" }, ...(c.spread === "mustard" ? [] : [{ id: "mayo", group: "home", name: "Mayonnaise" }]), { id: "ketchup", group: "home", name: "Ketchup" },
       ...(c.burgers === "later" ? [{ id: "box", group: "home", name: "Container with a lid" }] : [])]),
     amounts: c => dishAmounts(c, [...(c.burgers === "one" ? ["125 g of beef mince", "1 slice of cheese"] : ["250 g of beef mince", "2 slices of cheese"]), twoBuns(c) ? "2 burger buns" : "1 burger bun",
-      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), ONE_CLOVE, noGherkins(c) ? "half a lemon" : twoBuns(c) ? "2 gherkins" : "1 gherkin", ...(twoBuns(c) ? ["2 big spoonfuls of mayonnaise", "1 big spoonful of tomato sauce"] : ["1 big spoonful of mayonnaise", "half a big spoonful of tomato sauce"])], undefined, 3),
-    food: c => total([[42, 6, 715], c.burgers === "double" ? [32, 0, 275] : [0, 0, 0], ...[GREENS[c.greens], SIDES[c.side]].map(({ food }) => food.map(n => c.burgers === "people" ? n / 2 : n))]),
+      "about 8 mushrooms (150 g)", "1 slice of butter (25 g)" + (c.burgers === "people" ? " and a thin one" : ""), ONE_CLOVE, { gherkins: twoBuns(c) ? "2 gherkins" : "1 gherkin", lemon: "half a lemon", mustard: twoBuns(c) ? "1 big spoonful of mustard" : "half a big spoonful of mustard" }[c.spread], ...(c.spread === "mustard" ? [twoBuns(c) ? "2 big spoonfuls of ketchup" : "1 big spoonful of ketchup"] : twoBuns(c) ? ["2 big spoonfuls of mayonnaise", "1 big spoonful of ketchup"] : ["1 big spoonful of mayonnaise", "half a big spoonful of ketchup"])], undefined, 3),
+    food: c => total([[42, 6, c.spread === "mustard" ? 600 : 715], c.burgers === "double" ? [32, 0, 275] : [0, 0, 0], ...[GREENS[c.greens], SIDES[c.side]].map(({ food }) => food.map(n => c.burgers === "people" ? n / 2 : n))]),
     from: c => sources(c, [
       ["RecipeTin Eats", "https://www.recipetineats.com/hamburger-recipe/", "for a patty of only mince, salt and pepper"],
       ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/16422-mushroom-and-horseradish-cheeseburgers", "for the mushrooms under the cheese"],
-      ...(noGherkins(c) ? [
-        ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/4312-classic-burger-sauce", "for the burger sauce. That one has vinegar, sugar and a little relish in it instead of lemon juice"],
-        ["BBC Food", "https://www.bbc.co.uk/food/recipes/marie_rose_sauce_06463", "for the lemon juice with mayonnaise and tomato sauce"],
-      ] : [
-        ["BBC Food", "https://www.bbc.co.uk/food/recipes/spicybeefburger_71357", "for the burger sauce. That one has onion and dill in it too"],
-        ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/12825-smashed-burgers", "for how much sauce goes on, and the gherkin juice in it"],
-      ]),
+      ...{
+        gherkins: [
+          ["BBC Food", "https://www.bbc.co.uk/food/recipes/spicybeefburger_71357", "for the burger sauce. That one has onion and dill in it too"],
+          ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/12825-smashed-burgers", "for how much sauce goes on, and the gherkin juice in it"],
+        ],
+        lemon: [
+          ["America's Test Kitchen", "https://www.americastestkitchen.com/recipes/4312-classic-burger-sauce", "for the burger sauce. That one has vinegar, sugar and a little relish in it instead of lemon juice"],
+          ["BBC Food", "https://www.bbc.co.uk/food/recipes/marie_rose_sauce_06463", "for the lemon juice with mayonnaise and ketchup"],
+        ],
+        mustard: [["Bon Appétit", "https://www.bonappetit.com/recipe/epi-syn-burger-sauce", "for twice as much ketchup as mustard. That sauce has mayonnaise, gherkin juice and spices in it too"]],
+      }[c.spread],
       ["Bon Appétit", "https://www.bonappetit.com/story/how-long-to-cook-burgers-on-a-stove", "for the minutes on each side"],
     ]),
     flavour: c => [
@@ -1720,12 +1732,12 @@ const RECIPES = [
       ["Get the pan as hot as it goes.", "That gives you the brown crust, which is most of the flavour."],
       ["Put the mushrooms under the cheese.", "The melted cheese holds them in place, and they get hot again."],
       ["Toast the bun in the garlic butter.", "It tastes better, and it doesn't go soggy."],
-      ["Add something sour.", `The ${noGherkins(c) ? "lemon juice cuts" : "gherkins cut"} through the cheese and the butter, so that it doesn't taste too rich.`],
+      ["Add something sour.", `The ${SPREADS[c.spread].sour} through the cheese and the butter, so that it doesn't taste too rich.`],
     ],
     small: "One burger is a small dinner already. Leave the side out.",
     notes: [
       ["Is it done?", "Cut into the middle. It should be brown all the way through, with no pink. With a thermometer, that is 71°C. A steak can be pink inside, but mince can't, because its germs are mixed all the way through."],
-      ["Want it lighter?", "Use light mayonnaise, or only half of the sauce. Most of its Calories are in the mayonnaise."],
+      ["Want it lighter?", "Take the sauce with mustard, or use light mayonnaise. Most of the Calories in the other sauces are in the mayonnaise."],
       ["Want more flavour in the meat?", "Mix some Worcestershire sauce into the mince before you shape it: 1 teaspoon for each burger."],
       ["The rest of the mince", "Press it into more burgers, put baking paper between them, and freeze them for up to 3 months. Move one to the fridge the night before. Raw mince only lasts 2 days in the fridge."],
     ],
