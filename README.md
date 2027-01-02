@@ -13,7 +13,7 @@ Dinner for someone who has never cooked. Each screen is one photo of what your p
 
 ## The design
 
-- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1. The steps, the times, the shopping list and the photo of the plate follow.
+- **Every part can be swapped.** The yellow words in the title are buttons. Pick another sauce, other greens, another side, or 2 burgers instead of 1, or leave the gherkins out. The shopping list offers the same swaps, for when the shop doesn't have something. The steps, the times, the shopping list and the photo of the plate follow.
 - **The front page is the hour as a clock.** The finished plate sits in the middle, and each part sits at the minute when it happens. It says when you'd eat, and how many meals the recipe makes. Tapping a part explains how to do it, and Next reads through the whole hour.
 - **Everything round is a timer.** The rim of the photo empties as time runs out. Things that cook by themselves sit in the corner with rims of their own.
 - **The whole screen is the button.** Tap when yours looks like the photo.
@@ -75,7 +75,7 @@ Add an entry to `RECIPES`, at the end of `recipes.js`.
 | Field | What it holds |
 | --- | --- |
 | `name` | One or two words for the button on the front page |
-| `slots` | The options for each part that can be swapped, such as `sauce`, `greens` and `side`, or `burgers` and `plates` for how many |
+| `slots` | The options for each part that can be swapped, such as `sauce`, `greens` and `side`, or `burgers` and `plates` for how many. An option with the id `none` leaves the part out |
 | `usual` | What each part starts on. It can be a function of the parts before it, so that soy and honey comes with rice |
 | `choices` | What the cook may have bought or wants. A choice has `options` (a name and what it means), `cm` (thicknesses, drawn at real size) or `min` (minutes, such as the ones on a packet), and `usual` is what it starts on. `says` puts it in words when its name doesn't fit in a sentence |
 | `plan` | A function that takes the parts and the choices, by `id`, and returns `schedule(title, frames)`. An option arrives as its number, a thickness in centimetres, and minutes as they are. A choice may add or remove frames, but only after the frame that asks for it. The plan can also have `later`, a page about heating up what was kept, made with `leftovers`. The front page links to it |

@@ -630,14 +630,14 @@ function swapSheet(slot) {
 const isTicked = item => item.id in have && (item.group !== "fresh" || Date.now() - have[item.id] < FRESH_TICK_LASTS);
 function shopPage() {
   const items = itemsFor(recipe), buy = items.filter(item => item.photo), count = buy.filter(item => !isTicked(item)).length;
-  // What else the shop may have for a part of the dinner. A tap swaps it, here and in the steps.
-  const instead = ({ slot }) => slot ? recipe.slots[slot].filter(id => id !== chosen(recipe)[slot]).map(id => [id, SLOTS[slot].from[id]]).filter(([, part]) => (part.items?.[0] ?? part.item)?.photo) : [];
+  // What else the shop may have for a part of the dinner, or doing without it. A tap swaps it, here and in the steps.
+  const instead = ({ slot }) => slot ? recipe.slots[slot].filter(id => id !== chosen(recipe)[slot]).map(id => [id, SLOTS[slot].from[id]]).filter(([id, part]) => id === "none" || (part.items?.[0] ?? part.item)?.photo) : [];
   const press = item => `data-act="tick" data-item="${item.id}" aria-pressed="${isTicked(item)}"`;
   $("#app").innerHTML = `<main class="page shop">
     <header><div><p class="sign">${titleOf(planFor(recipe), chosen(recipe))}</p><h1 class="sign">${count ? count + " to buy" : "All done"}</h1><p class="muted">For ${meals()}. Tap each one when you have it.</p></div>${recipe.shopSize ? size(recipe.shopSize) : ""}</header>
     <div class="goods">${buy.map(item => `<button ${press(item)}><div class="disc"><div class="food">${picture(item.photo)}</div>${rim()}</div><span class="sign">${item.name}</span><span class="muted">${item.buy}</span></button>`).join("")}</div>
     <h2 class="sign">If they don't have it</h2>
-    ${buy.filter(item => item.slot).map(item => `<div class="swaps"><p><b>${item.name}:</b> <span class="muted">${item.or ? item.or + " Or tap one to swap to it." : "tap one to swap to it."}</span></p>
+    ${buy.filter(item => item.slot).map(item => `<div class="swaps"><p><b>${item.name}:</b> <span class="muted">${item.or ? item.or + " Or tap what you'll have instead." : "tap what you'll have instead."}</span></p>
       <div class="cupboard">${instead(item).map(([id, part]) => `<button data-act="choose" data-slot="${item.slot}" data-option="${id}">${part.name}</button>`).join("")}</div></div>`).join("")}
     ${list(buy.filter(item => item.or && !item.slot).map(item => [item.name + ":", item.or]))}
     <h2 class="sign">Check at home before you go</h2>
